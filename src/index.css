@@ -1,0 +1,172 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f1f5f9;
+    --border-subtle: rgba(15, 23, 42, 0.1);
+    --text-primary: #0f172a;
+    --text-muted: #475569;
+    --accent-violet: #6d28d9;
+    --accent-cyan: #0891b2;
+  }
+
+  .dark {
+    --bg-canvas: #050816;
+    --bg-surface: #0b1024;
+    --bg-elevated: #111833;
+    --border-subtle: rgba(248, 250, 252, 0.1);
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-violet: #7c3aed;
+    --accent-cyan: #22d3ee;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* 3D Perspective & Metallic Chrome System */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.pratibha-chrome-text {
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #cbd5e1 28%,
+    #e0f2fe 46%,
+    #a78bfa 68%,
+    #22d3ee 86%,
+    #f8fafc 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 24px rgba(124, 58, 237, 0.35))
+    drop-shadow(0 2px 6px rgba(34, 211, 238, 0.25));
+}
+
+.pratibha-metallic-letter {
+  background: linear-gradient(
+    165deg,
+    #ffffff 0%,
+    #e2e8f0 25%,
+    #94a3b8 46%,
+    #e0f2fe 60%,
+    #a78bfa 78%,
+    #22d3ee 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 12px 26px rgba(124, 58, 237, 0.45))
+    drop-shadow(0 3px 10px rgba(34, 211, 238, 0.32));
+}
+
+/* Layered 3D Glass Card Rim & Ambient Shadow */
+.glass-3d-surface {
+  box-shadow:
+    0 18px 40px -18px rgba(2, 6, 23, 0.22),
+    0 2px 6px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.dark .glass-3d-surface {
+  box-shadow:
+    0 22px 50px -22px rgba(2, 6, 23, 0.9),
+    0 0 28px -12px rgba(124, 58, 237, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-3d-dark {
+  box-shadow:
+    0 24px 55px -20px rgba(2, 6, 23, 0.92),
+    0 0 32px -14px rgba(34, 211, 238, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Slow ambient cosmic drift */
+@keyframes cosmicFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.04);
+  }
+}
+
+@keyframes orbitalRingSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes celebrationParticle {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx, 40px), var(--ty, -60px), 0) scale(0.2);
+  }
+}
+
+.animate-cosmic-float {
+  animation: cosmicFloatSlow 18s ease-in-out infinite;
+}
+
+.animate-orbital-spin {
+  animation: orbitalRingSpin 26s linear infinite;
+}
+
+.animate-orbital-spin-reverse {
+  animation: orbitalRingSpin 36s linear infinite reverse;
+}
+
+.animate-celebration-particle {
+  animation: celebrationParticle 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

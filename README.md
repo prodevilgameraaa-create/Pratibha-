@@ -1,11 +1,37 @@
-<div align="center">
+# PRATIBHA (प्रतिभा)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+**Don't just learn a skill. Build something you can sell.**
 
-  <h1>Built with AI Studio</h2>
+PRATIBHA is a personal skill-to-income operating system built for students and beginners in India. It guides learners through the journey **DISCOVER → BUILD → PROVE → OPPORTUNITY** across two complete 14-day practical paths: **Canva Poster Design** and **Content Writing**.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Core Architecture
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- **Frontend (`src/`)**: React, TypeScript, Vite, Tailwind CSS, React Router, and Three.js (`HeroPrismScene` & interactive `SkillConstellationCanvas` with 2D SVG fallback).
+- **Backend (`server.ts`, `server/`)**: Express server exposing `POST /api/ai` for Skill DNA recommendations and multimodal/text AI Proof Checker evaluations powered by Google Gemini (`@google/genai`). Includes sliding-window rate limiting, MIME/size validation, and strict JSON schema validation.
+- **Persistence (`src/services/`)**: Typed storage layer using `localStorage` for structured user state, drafts, earnings, focus sessions, and achievements, paired with `IndexedDB` for uploaded poster images.
 
-</div>
+## Local Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Configure environment variables (keep secrets out of Git):
+   Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to your Gemini API key.
+3. Start development server on port `3000`:
+   ```bash
+   npm run dev
+   ```
+4. Run unit tests:
+   ```bash
+   npx --yes tsx --test src/lib/missionRules.test.ts
+   ```
+
+## Production Build & Deployment
+
+```bash
+npm run build
+NODE_ENV=production npm start
+```
+
+Set `GEMINI_API_KEY` in your hosting environment's secret manager. Never expose API keys in frontend bundles.

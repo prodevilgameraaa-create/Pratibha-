@@ -1,0 +1,195 @@
+import 'dotenv/config';
+import express from 'express';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sameOriginMutationGuard } from './server/middleware/csrf.ts';
+import { aiRouter } from './server/routes/ai.ts';
+import { authRouter } from './server/routes/auth.ts';
+import { businessLearningRouter } from './server/routes/businessLearning.ts';
+import { liveClassroomRouter } from './server/routes/liveClassroom.ts';
+import { masterclassRouter } from './server/routes/masterclass.ts';
+import { softwareMasterclassRouter } from './server/routes/softwareMasterclass.ts';
+import { ownerRouter } from './server/routes/owner.ts';
+import { couponsRouter } from './server/routes/coupons.ts';
+import { pulseRouter } from './server/routes/pulse.ts';
+import { skillLibraryRouter } from './server/routes/skillLibrary.ts';
+import { earningRoadmapRouter } from './server/routes/earningRoadmap.ts';
+import {
+  handleRazorpayWebhook,
+  subscriptionRouter,
+} from './server/routes/subscription.ts';
+import { testingRouter } from './server/routes/testing.ts';
+import {
+  handlePratibhaPayWebhook,
+  pratibhaPayRouter,
+} from './server/routes/pratibhaPay.ts';
+import { visitorAnalyticsRouter } from './server/routes/visitorAnalytics.ts';
+import { workshopsRouter } from './server/routes/workshops.ts';
+import { assetsRouter } from './server/routes/assets.ts';
+import { webEditorRouter } from './server/routes/webEditor.ts';
+import { ownerOpsRouter } from './server/routes/ownerOps.ts';
+import { hasExclusiveOwnerAccount } from './server/services/authService.ts';
+import { getDb, getDbStartupDiagnostics, isSupabaseEnvConfigured } from './server/services/db.ts';
+import { attachLiveClassroomWebSocket } from './server/services/liveClassroomService.ts';
+import { startPulseScheduler } from './server/services/pulseService.ts';
+import { startSubscriptionExpiryScheduler } from './server/services/subscriptionStore.ts';
+import {
+  getServerIntegrationReadiness,
+  validateProductionBootConfig,
+} from './server/services/runtimeConfig.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+async function startServer() {
+  // Enforce required production signing secret policy before opening sockets
+  const boot = validateProductionBootConfig();
+  for (const w of boot.warnings) {
+    console.warn(`[PRATIBHA config] ${w}`);
+  }
+
+  // Initialize SQLite relational database on boot
+  getDb();
+
+  const app = express();
+  const port = Number(process.env.PORT) || 3000;
+  const isProd = process.env.NODE_ENV === 'production';
+
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
+  // Baseline security headers (avoid X-Frame-Options so embedded preview works; allow self camera/mic for PRATIBHA LIVE)
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
+    next();
+  });
+
+  // Raw body parser exclusively for Razorpay webhook HMAC verification before express.json()
+  app.post(
+    '/api/subscription/webhook',
+    express.raw({ type: 'application/json', limit: '2mb' }),
+    handleRazorpayWebhook,
+  );
+  // Raw body parser exclusively for PRATIBHA PAY incoming payment webhooks
+  app.post(
+    '/api/pay/webhook/:provider',
+    express.raw({ type: 'application/json', limit: '2mb' }),
+    handlePratibhaPayWebhook,
+  );
+
+  // Strict request body size limit (8 MB accommodates 5 MB base64 image uploads safely)
+  app.use(express.json({ limit: '8mb' }));
+
+  app.get('/api/health', (_req, res) => {
+    const ownerReady = Boolean(hasExclusiveOwnerAccount());
+    const readiness = getServerIntegrationReadiness(ownerReady);
+    res.json({
+      ok: true,
+      service: 'pratibha-api',
+      dbEngine: 'sqlite',
+      supabaseConfigured: isSupabaseEnvConfigured(),
+      persistence: getDbStartupDiagnostics(),
+      readyForPublicLaunch: readiness.readyForPublicLaunch,
+      integrations: readiness.summaryMap,
+    });
+  });
+
+  // Block cross-origin browser mutations across all API routes (webhook verified by HMAC above)
+  app.use('/api', sameOriginMutationGuard);
+
+  app.use('/api', authRouter);
+  app.use('/api', businessLearningRouter);
+  app.use('/api', aiRouter);
+  app.use('/api', subscriptionRouter);
+  app.use('/api', ownerRouter);
+  app.use('/api', couponsRouter);
+  app.use('/api', pulseRouter);
+  app.use('/api', testingRouter);
+  app.use('/api', workshopsRouter);
+  app.use('/api', liveClassroomRouter);
+  app.use('/api', masterclassRouter);
+  app.use('/api', softwareMasterclassRouter);
+  app.use('/api', skillLibraryRouter);
+  app.use('/api', earningRoadmapRouter);
+  app.use('/api', pratibhaPayRouter);
+  app.use('/api', visitorAnalyticsRouter);
+  app.use('/api', assetsRouter);
+  app.use('/api', webEditorRouter);
+  app.use('/api', ownerOpsRouter);
+
+  // Handle malformed JSON payloads cleanly
+  app.use(
+    (
+      err: Error & { status?: number; type?: string },
+      _req: express.Request,
+      res: express.Response,
+      next: express.NextFunction,
+    ) => {
+      if (err.type === 'entity.too.large') {
+        res.status(413).json({
+          ok: false,
+          code: 'PAYLOAD_TOO_LARGE',
+          error: 'Upload is too large. Please keep images under 5 MB.',
+        });
+        return;
+      }
+      if (err instanceof SyntaxError && err.status === 400) {
+        res.status(400).json({
+          ok: false,
+          code: 'MALFORMED_JSON',
+          error: 'Invalid JSON request payload.',
+        });
+        return;
+      }
+      next(err);
+    },
+  );
+
+  // Return JSON 404 for unknown API routes in both dev and production (prevents SPA HTML fallthrough)
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({
+      ok: false,
+      code: 'API_NOT_FOUND',
+      error: 'API endpoint not found.',
+    });
+  });
+
+  if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(__dirname, 'dist');
+    app.use(express.static(distPath));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) {
+        next();
+        return;
+      }
+      const indexFile = path.join(distPath, 'index.html');
+      if (fs.existsSync(indexFile)) {
+        res.sendFile(indexFile);
+      } else {
+        res.status(404).send('Build output not found.');
+      }
+    });
+  }
+
+  const httpServer = http.createServer(app);
+  attachLiveClassroomWebSocket(httpServer);
+
+  httpServer.listen(port, '0.0.0.0', () => {
+    console.log(`PRATIBHA server listening on http://localhost:${port}`);
+    startPulseScheduler();
+    startSubscriptionExpiryScheduler();
+  });
+}
+
+startServer();

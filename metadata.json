@@ -1,0 +1,6 @@
+{
+  "name": "PRATIBHA",
+  "description": "Personal skill-to-income operating system helping students and beginners in India discover practical skills, complete real-world missions, verify work with AI feedback, and build a proof-backed portfolio.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
