@@ -2,7 +2,7 @@ import type {
   OpportunityModelTag,
   SkillEarningRoadmap,
 } from '../../lib/earningRoadmapRules';
-import { buildRoadmapFromSeed } from './builder';
+import { buildRoadmapFromSeed } from './builder.ts';
 
 export interface CustomSkillEarningInput {
   skillId: string;

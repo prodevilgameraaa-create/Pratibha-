@@ -1,5 +1,5 @@
 import type { SkillEarningRoadmap } from '../../lib/earningRoadmapRules';
-import { buildRoadmapFromSeed } from './builder';
+import { buildRoadmapFromSeed } from './builder.ts';
 
 const FINANCE_EDUCATION_NOTICE =
   'Educational Only: This roadmap teaches personal money literacy, budgeting, and business bookkeeping concepts. PRATIBHA does NOT provide speculative trading, stock-picking, or investment advice, and strictly discourages minors from risking money in investments or unverified schemes.';

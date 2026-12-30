@@ -1,14 +1,14 @@
 import type { SkillEarningRoadmap, VerifiedPlatform } from '../../lib/earningRoadmapRules';
-import { CREATIVE_DESIGN_ROADMAPS } from './creativeDesign';
-import { DIGITAL_BUSINESS_ROADMAPS } from './digitalBusiness';
-import { ENTREPRENEURSHIP_MARKETING_FINANCE_ROADMAPS } from './entrepreneurshipMarketingFinance';
-import { TECH_AI_ROADMAPS } from './techAi';
-import { WRITING_COMM_ROADMAPS } from './writingComm';
-import { VERIFIED_PLATFORMS, getVerifiedPlatformsForIds } from './platforms';
+import { CREATIVE_DESIGN_ROADMAPS } from './creativeDesign.ts';
+import { DIGITAL_BUSINESS_ROADMAPS } from './digitalBusiness.ts';
+import { ENTREPRENEURSHIP_MARKETING_FINANCE_ROADMAPS } from './entrepreneurshipMarketingFinance.ts';
+import { TECH_AI_ROADMAPS } from './techAi.ts';
+import { WRITING_COMM_ROADMAPS } from './writingComm.ts';
+import { VERIFIED_PLATFORMS, getVerifiedPlatformsForIds } from './platforms.ts';
 import {
   buildCustomSkillEarningRoadmap,
   type CustomSkillEarningInput,
-} from './customBuilder';
+} from './customBuilder.ts';
 
 export const ALL_BUILTIN_EARNING_ROADMAPS: SkillEarningRoadmap[] = [
   ...CREATIVE_DESIGN_ROADMAPS,

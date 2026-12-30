@@ -1,5 +1,5 @@
 import type { SkillEarningRoadmap } from '../../lib/earningRoadmapRules';
-import { buildRoadmapFromSeed } from './builder';
+import { buildRoadmapFromSeed } from './builder.ts';
 
 export const WRITING_COMM_ROADMAPS: SkillEarningRoadmap[] = [
   // FREE (6)
