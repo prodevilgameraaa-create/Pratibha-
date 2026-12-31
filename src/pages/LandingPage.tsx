@@ -89,6 +89,18 @@ export default function LandingPage() {
               Proof Checker
             </a>
             <Link
+              to="/skill-library"
+              className="transition-colors hover:text-white whitespace-nowrap shrink-0"
+            >
+              Skills
+            </Link>
+            <Link
+              to="/blog"
+              className="transition-colors hover:text-white whitespace-nowrap shrink-0"
+            >
+              Blog
+            </Link>
+            <Link
               to={hasExistingProfile ? '/dashboard' : '/missions'}
               className="transition-colors hover:text-white whitespace-nowrap shrink-0"
             >
@@ -530,6 +542,21 @@ export default function LandingPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link to="/skill-library" className="transition-colors hover:text-cyan-300 whitespace-nowrap">
+              Skill Library
+            </Link>
+            <Link to="/earning-roadmap" className="transition-colors hover:text-cyan-300 whitespace-nowrap">
+              Earning Roadmaps
+            </Link>
+            <Link to="/blog" className="transition-colors hover:text-cyan-300 whitespace-nowrap">
+              Blog &amp; Guides
+            </Link>
+            <Link to="/masterclass" className="transition-colors hover:text-cyan-300 whitespace-nowrap">
+              Masterclass
+            </Link>
+            <Link to="/school-pilot" className="transition-colors hover:text-cyan-300 whitespace-nowrap">
+              School Pilot
+            </Link>
             {BUSINESS_POLICY_LINKS.map((item) => (
               <Link
                 key={item.to}

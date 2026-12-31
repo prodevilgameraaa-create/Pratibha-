@@ -21,6 +21,7 @@ import {
   Radio,
   RefreshCw,
   Search,
+  SearchCheck,
   Settings2,
   ShieldAlert,
   ShieldBan,
@@ -40,6 +41,7 @@ import { OwnerOverviewTab } from '../components/owner/OwnerOverviewTab.tsx';
 import { OwnerPratibhaPayTab } from '../components/owner/OwnerPratibhaPayTab.tsx';
 import { OwnerPulseManagementTab } from '../components/owner/OwnerPulseManagementTab.tsx';
 import { OwnerQuestionModerationTab } from '../components/owner/OwnerQuestionModerationTab.tsx';
+import { OwnerSeoTab } from '../components/owner/OwnerSeoTab.tsx';
 import { OwnerSkillManagementTab } from '../components/owner/OwnerSkillManagementTab.tsx';
 import { OwnerVisitorAnalyticsTab } from '../components/owner/OwnerVisitorAnalyticsTab.tsx';
 import { formatInr } from '../lib/pricingAndCouponRules.ts';
@@ -65,7 +67,7 @@ import {
 import type { OwnerAuthState, OwnerDashboardData } from '../types/pratibha.ts';
 
 type ProofFilter = 'all' | 'pending' | 'approved' | 'rejected';
-type OwnerTabId = 'overview' | 'ops' | 'skills' | 'live' | 'moderation' | 'cases' | 'analytics' | 'visitors' | 'pratibha_pay' | 'billing' | 'coupons' | 'pulse' | 'integrations';
+type OwnerTabId = 'overview' | 'ops' | 'skills' | 'live' | 'moderation' | 'cases' | 'analytics' | 'visitors' | 'pratibha_pay' | 'billing' | 'coupons' | 'pulse' | 'seo' | 'integrations';
 
 function formatDateTime(iso: string | null): string {
   if (!iso) return '—';
@@ -803,6 +805,11 @@ export default function OwnerDashboardPage() {
       icon: Bell,
     },
     {
+      id: 'seo',
+      label: 'SEO',
+      icon: SearchCheck,
+    },
+    {
       id: 'integrations',
       label: 'Integrations',
       icon: Settings2,
@@ -1049,6 +1056,10 @@ export default function OwnerDashboardPage() {
             onError={setError}
             onNotice={setNotice}
           />
+        )}
+
+        {activeTab === 'seo' && (
+          <OwnerSeoTab ownerToken={ownerToken} />
         )}
 
         {activeTab === 'integrations' && (

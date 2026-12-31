@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+Allow: /google027e8b96e0f5c4d5.html
+Disallow: /owner
+Disallow: /account
+Disallow: /forgot-password
+Disallow: /dashboard
+Disallow: /onboarding
+Disallow: /missions
+Disallow: /constellation
+Disallow: /prooffolio
+Disallow: /earning-hub
+Disallow: /earnings
+Disallow: /investment-mentor
+Disallow: /pro-workspace
+Disallow: /subscription
+Disallow: /settings
+Disallow: /live/
+Disallow: /web-editor
+Disallow: /sites/
+Disallow: /api/
+
+Sitemap: https://pratibha-by-paliwal.onrender.com/sitemap.xml

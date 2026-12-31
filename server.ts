@@ -30,6 +30,7 @@ import { workshopsRouter } from './server/routes/workshops.ts';
 import { assetsRouter } from './server/routes/assets.ts';
 import { webEditorRouter } from './server/routes/webEditor.ts';
 import { ownerOpsRouter } from './server/routes/ownerOps.ts';
+import { seoApiRouter, seoPublicRouter } from './server/routes/seo.ts';
 import {
   ensureEnvConfiguredOwnerAccount,
   hasExclusiveOwnerAccount,
@@ -113,6 +114,15 @@ async function startServer() {
     });
   });
 
+  // Public crawler endpoints (/sitemap.xml, /robots.txt) — accessible without login
+  app.use(seoPublicRouter);
+
+  // Prevent search engines from indexing JSON API endpoints
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    next();
+  });
+
   // Block cross-origin browser mutations across all API routes (webhook verified by HMAC above)
   app.use('/api', sameOriginMutationGuard);
 
@@ -135,6 +145,7 @@ async function startServer() {
   app.use('/api', assetsRouter);
   app.use('/api', webEditorRouter);
   app.use('/api', ownerOpsRouter);
+  app.use('/api', seoApiRouter);
 
   // Handle malformed JSON payloads cleanly
   app.use(

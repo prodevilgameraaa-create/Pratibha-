@@ -50,6 +50,8 @@ function ProjectAssetPreview({ project }: { project: PortfolioProject }) {
           <img
             src={imageUrl}
             alt={project.title}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="h-full w-full object-contain"
           />

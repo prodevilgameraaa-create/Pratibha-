@@ -1,0 +1,868 @@
+import { ALL_BUILTIN_EARNING_ROADMAPS } from '../data/earningRoadmaps/index.ts';
+import { BUILTIN_SKILL_LIBRARY } from '../data/skillLibrary/index.ts';
+
+export const DEFAULT_PRODUCTION_SITE_URL = 'https://pratibha-by-paliwal.onrender.com';
+export const SEO_SITE_NAME = 'PRATIBHA';
+export const SEO_VERIFICATION_FILE = 'google027e8b96e0f5c4d5.html';
+
+export type SeoPageKind =
+  | 'home'
+  | 'catalog'
+  | 'course'
+  | 'roadmap'
+  | 'blog-index'
+  | 'blog-article'
+  | 'info'
+  | 'legal'
+  | 'private';
+
+export interface SeoPageMeta {
+  path: string;
+  title: string;
+  description: string;
+  kind: SeoPageKind;
+  indexable: boolean;
+  priority: number;
+  changefreq: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  ogType: 'website' | 'article';
+  breadcrumbs?: Array<{ name: string; path: string }>;
+  courseMeta?: {
+    name: string;
+    description: string;
+    category: string;
+    difficulty: string;
+    durationDays: number;
+    isFree: boolean;
+  };
+}
+
+export interface SeoBlogArticleInput {
+  slug: string;
+  title: string;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  category: string;
+  excerpt: string;
+  bodyMarkdown: string;
+  relatedSkillIds?: string[];
+  status: 'draft' | 'published';
+  authorName?: string;
+  readingTimeMinutes?: number;
+  publishedAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface SeoAuditIssue {
+  path: string;
+  severity: 'error' | 'warning';
+  code:
+    | 'missing_title'
+    | 'title_too_short'
+    | 'title_too_long'
+    | 'missing_description'
+    | 'description_too_short'
+    | 'description_too_long'
+    | 'duplicate_title'
+    | 'duplicate_description'
+    | 'broken_internal_link';
+  message: string;
+}
+
+export interface SeoAuditSummary {
+  totalPublicUrls: number;
+  missingTitles: number;
+  missingDescriptions: number;
+  duplicateTitles: number;
+  duplicateDescriptions: number;
+  brokenInternalLinks: number;
+  warningsCount: number;
+  errorsCount: number;
+  validMetadataCount: number;
+  issues: SeoAuditIssue[];
+}
+
+export function normalizeSiteOrigin(raw?: string | null): string {
+  const clean = (raw ?? '').trim().replace(/\/+$/, '');
+  if (!clean) return DEFAULT_PRODUCTION_SITE_URL;
+  try {
+    const parsed = new URL(clean);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return `${parsed.protocol}//${parsed.host}`;
+    }
+  } catch {
+    // Fall back to default production domain if invalid
+  }
+  return DEFAULT_PRODUCTION_SITE_URL;
+}
+
+export function getClientSiteOrigin(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin.replace(/\/+$/, '');
+  }
+  return DEFAULT_PRODUCTION_SITE_URL;
+}
+
+export function buildCanonicalUrl(path: string, origin?: string): string {
+  const base = normalizeSiteOrigin(origin ?? getClientSiteOrigin());
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  const normalized = cleanPath.length > 1 ? cleanPath.replace(/\/+$/, '') : '/';
+  return `${base}${normalized}`;
+}
+
+export function clampMetaText(text: string, maxLen: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  return `${(lastSpace > maxLen * 0.6 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
+}
+
+export function escapeXml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
+  {
+    path: '/',
+    title: 'PRATIBHA — Practical Digital Skills & AI Learning Platform',
+    description:
+      'Build practical digital skills with guided beginner missions, AI-powered feedback, and proof-backed portfolios. Designed for students and beginners in India.',
+    kind: 'home',
+    indexable: true,
+    priority: 1.0,
+    changefreq: 'weekly',
+    ogType: 'website',
+  },
+  {
+    path: '/skill-library',
+    title: 'Skill Library — 90 Practical Digital Skill Paths | PRATIBHA',
+    description:
+      'Explore 90 structured beginner-to-advanced digital skill paths across design, writing, tech, AI, marketing, and business with guided practice projects.',
+    kind: 'catalog',
+    indexable: true,
+    priority: 0.9,
+    changefreq: 'weekly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Skill Library', path: '/skill-library' },
+    ],
+  },
+  {
+    path: '/earning-roadmap',
+    title: 'Beginner Earning Roadmaps for Digital Skills | PRATIBHA',
+    description:
+      'Step-by-step earning roadmaps explaining what services or digital products you can offer, who needs them, and safe platforms for beginners and students.',
+    kind: 'catalog',
+    indexable: true,
+    priority: 0.9,
+    changefreq: 'weekly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Earning Roadmaps', path: '/earning-roadmap' },
+    ],
+  },
+  {
+    path: '/blog',
+    title: 'PRATIBHA Blog — Digital Skills & AI Learning Guides',
+    description:
+      'Read practical guides on learning digital skills, using AI responsibly, building proof-backed portfolios, and navigating safe beginner projects in India.',
+    kind: 'blog-index',
+    indexable: true,
+    priority: 0.85,
+    changefreq: 'weekly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Blog', path: '/blog' },
+    ],
+  },
+  {
+    path: '/masterclass',
+    title: '3D 15-Day Creative Masterclass for Beginners | PRATIBHA',
+    description:
+      'Join the structured 15-day practical masterclass designed to take beginners from fundamentals to a finished portfolio project with step-by-step guidance.',
+    kind: 'course',
+    indexable: true,
+    priority: 0.8,
+    changefreq: 'monthly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: '15-Day Masterclass', path: '/masterclass' },
+    ],
+  },
+  {
+    path: '/software-masterclass',
+    title: 'AI Software Builder Masterclass — Practical Apps | PRATIBHA',
+    description:
+      'Learn to plan, build, test, and deploy real software projects with AI-assisted workflows through practical modules inside the PRATIBHA PRO masterclass.',
+    kind: 'course',
+    indexable: true,
+    priority: 0.8,
+    changefreq: 'monthly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'AI Software Masterclass', path: '/software-masterclass' },
+    ],
+  },
+  {
+    path: '/business-opportunities',
+    title: 'Beginner Business Opportunities & Ideas | PRATIBHA',
+    description:
+      'Explore realistic digital service models, local business offers, and beginner-friendly product ideas grounded in practical skills and real customer needs.',
+    kind: 'info',
+    indexable: true,
+    priority: 0.75,
+    changefreq: 'monthly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Business Opportunities', path: '/business-opportunities' },
+    ],
+  },
+  {
+    path: '/investment-academy',
+    title: 'Personal Money & Finance Literacy Basics | PRATIBHA',
+    description:
+      'Educational-only finance literacy lessons covering budgeting, saving, and business bookkeeping fundamentals for students and beginners. No trading advice.',
+    kind: 'info',
+    indexable: true,
+    priority: 0.7,
+    changefreq: 'monthly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Investment Academy', path: '/investment-academy' },
+    ],
+  },
+  {
+    path: '/pro',
+    title: 'PRATIBHA PRO Plans — Monthly & Annual Access',
+    description:
+      'Compare Free and PRATIBHA PRO plans. Unlock advanced skill paths, AI software builder masterclass, AI proof reviews, and guided project tools.',
+    kind: 'info',
+    indexable: true,
+    priority: 0.8,
+    changefreq: 'weekly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'PRATIBHA PRO', path: '/pro' },
+    ],
+  },
+  {
+    path: '/school-pilot',
+    title: 'School & Institution Pilot Program | PRATIBHA',
+    description:
+      'Bring structured practical digital skill labs and guided portfolio missions to students at your school or college with the PRATIBHA pilot program.',
+    kind: 'info',
+    indexable: true,
+    priority: 0.7,
+    changefreq: 'monthly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'School Pilot', path: '/school-pilot' },
+    ],
+  },
+  {
+    path: '/contact',
+    title: 'Contact PRATIBHA Team — Support & Enquiries',
+    description:
+      'Reach the PRATIBHA Team for platform support, school pilot enquiries, account help, or general feedback via our official business contact email.',
+    kind: 'info',
+    indexable: true,
+    priority: 0.6,
+    changefreq: 'monthly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Contact Us', path: '/contact' },
+    ],
+  },
+  {
+    path: '/privacy',
+    title: 'Privacy Policy — How PRATIBHA Protects Your Data',
+    description:
+      'Read how PRATIBHA collects, uses, secures, and manages student accounts, learning progress, and platform data along with official privacy contact details.',
+    kind: 'legal',
+    indexable: true,
+    priority: 0.3,
+    changefreq: 'yearly',
+    ogType: 'website',
+  },
+  {
+    path: '/terms',
+    title: 'Terms & Conditions — Platform Usage | PRATIBHA',
+    description:
+      'Review the Terms and Conditions governing PRATIBHA accounts, learning content, subscriptions, student safety guidelines, and acceptable platform use.',
+    kind: 'legal',
+    indexable: true,
+    priority: 0.3,
+    changefreq: 'yearly',
+    ogType: 'website',
+  },
+  {
+    path: '/refund',
+    title: 'Refund & Cancellation Policy | PRATIBHA PRO',
+    description:
+      'Understand PRATIBHA PRO monthly and annual subscription billing, cancellation terms, payment verification timelines, and refund request procedures.',
+    kind: 'legal',
+    indexable: true,
+    priority: 0.3,
+    changefreq: 'yearly',
+    ogType: 'website',
+  },
+];
+
+export const PRIVATE_DISALLOW_PATHS = [
+  '/owner',
+  '/account',
+  '/forgot-password',
+  '/dashboard',
+  '/onboarding',
+  '/missions',
+  '/constellation',
+  '/prooffolio',
+  '/earning-hub',
+  '/earnings',
+  '/investment-mentor',
+  '/pro-workspace',
+  '/subscription',
+  '/settings',
+  '/live/',
+  '/web-editor',
+  '/sites/',
+  '/api/',
+] as const;
+
+export function isPrivateNoindexPath(pathname: string): boolean {
+  const clean = (pathname || '/').split('?')[0].split('#')[0];
+  return PRIVATE_DISALLOW_PATHS.some((prefix) => {
+    const base = prefix.endsWith('/') ? prefix.slice(0, -1) : prefix;
+    return clean === base || clean.startsWith(`${base}/`);
+  });
+}
+
+function formatCategoryLabel(category: string): string {
+  return category
+    .split('-')
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+export function getSkillSeoMeta(skillId: string): SeoPageMeta | null {
+  const skill = BUILTIN_SKILL_LIBRARY.find((s) => s.id === skillId);
+  if (!skill) return null;
+
+  const title = clampMetaText(`${skill.title} Course & Roadmap | PRATIBHA`, 62);
+  const rawDesc =
+    skill.intro ||
+    `Learn ${skill.title} (${skill.difficulty}, ${skill.durationDays} days). ${skill.projectOutcome}.`;
+  const description = clampMetaText(
+    `${rawDesc} ${skill.durationDays}-day ${skill.difficulty.toLowerCase()} path with hands-on practice.`,
+    158,
+  );
+
+  return {
+    path: `/skill-library/${skill.id}`,
+    title,
+    description,
+    kind: 'course',
+    indexable: true,
+    priority: 0.75,
+    changefreq: 'monthly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Skill Library', path: '/skill-library' },
+      { name: skill.title, path: `/skill-library/${skill.id}` },
+    ],
+    courseMeta: {
+      name: skill.title,
+      description,
+      category: formatCategoryLabel(skill.category),
+      difficulty: skill.difficulty,
+      durationDays: skill.durationDays,
+      isFree: skill.accessLevel === 'free',
+    },
+  };
+}
+
+export function getRoadmapSeoMeta(skillId: string): SeoPageMeta | null {
+  const roadmap = ALL_BUILTIN_EARNING_ROADMAPS.find((r) => r.skillId === skillId);
+  if (!roadmap) return null;
+
+  const title = clampMetaText(`${roadmap.skillTitle} Earning Roadmap | PRATIBHA`, 62);
+  const description = clampMetaText(
+    `${roadmap.summary} Covers services, beginner projects, outreach tips, and safe platforms.`,
+    158,
+  );
+
+  return {
+    path: `/earning-roadmap/${roadmap.skillId}`,
+    title,
+    description,
+    kind: 'roadmap',
+    indexable: true,
+    priority: 0.7,
+    changefreq: 'monthly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Earning Roadmaps', path: '/earning-roadmap' },
+      { name: `${roadmap.skillTitle} Roadmap`, path: `/earning-roadmap/${roadmap.skillId}` },
+    ],
+  };
+}
+
+export function getAllCatalogPublicSeoPages(
+  publishedArticles: SeoBlogArticleInput[] = [],
+): SeoPageMeta[] {
+  const skillPages = BUILTIN_SKILL_LIBRARY.map((s) => getSkillSeoMeta(s.id)).filter(
+    (item): item is SeoPageMeta => Boolean(item),
+  );
+  const roadmapPages = ALL_BUILTIN_EARNING_ROADMAPS.map((r) => getRoadmapSeoMeta(r.skillId)).filter(
+    (item): item is SeoPageMeta => Boolean(item),
+  );
+  const blogPages: SeoPageMeta[] = publishedArticles
+    .filter((a) => a.status === 'published' && a.slug.trim())
+    .map((a) => ({
+      path: `/blog/${a.slug.trim()}`,
+      title: clampMetaText((a.metaTitle || `${a.title} | PRATIBHA Blog`).trim(), 64),
+      description: clampMetaText((a.metaDescription || a.excerpt || a.title).trim(), 160),
+      kind: 'blog-article',
+      indexable: true,
+      priority: 0.75,
+      changefreq: 'monthly',
+      ogType: 'article',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Blog', path: '/blog' },
+        { name: a.title, path: `/blog/${a.slug.trim()}` },
+      ],
+    }));
+
+  return [...STATIC_PUBLIC_SEO_PAGES, ...blogPages, ...skillPages, ...roadmapPages];
+}
+
+export function resolveSeoMetaForPath(
+  pathname: string,
+  publishedArticles: SeoBlogArticleInput[] = [],
+): SeoPageMeta {
+  const cleanPath = (pathname || '/').split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+
+  if (isPrivateNoindexPath(cleanPath)) {
+    return {
+      path: cleanPath,
+      title: 'PRATIBHA Workspace',
+      description: 'Private PRATIBHA account and learning workspace.',
+      kind: 'private',
+      indexable: false,
+      priority: 0,
+      changefreq: 'monthly',
+      ogType: 'website',
+    };
+  }
+
+  const staticHit = STATIC_PUBLIC_SEO_PAGES.find((p) => p.path === cleanPath);
+  if (staticHit) return staticHit;
+
+  if (cleanPath.startsWith('/skill-library/')) {
+    const skillId = decodeURIComponent(cleanPath.slice('/skill-library/'.length));
+    const hit = getSkillSeoMeta(skillId);
+    if (hit) return hit;
+  }
+
+  if (cleanPath.startsWith('/earning-roadmap/')) {
+    const skillId = decodeURIComponent(cleanPath.slice('/earning-roadmap/'.length));
+    const hit = getRoadmapSeoMeta(skillId);
+    if (hit) return hit;
+  }
+
+  if (cleanPath.startsWith('/blog/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/blog/'.length));
+    const article = publishedArticles.find((a) => a.slug === slug && a.status === 'published');
+    if (article) {
+      return {
+        path: `/blog/${article.slug}`,
+        title: clampMetaText((article.metaTitle || `${article.title} | PRATIBHA Blog`).trim(), 64),
+        description: clampMetaText((article.metaDescription || article.excerpt || article.title).trim(), 160),
+        kind: 'blog-article',
+        indexable: true,
+        priority: 0.75,
+        changefreq: 'monthly',
+        ogType: 'article',
+        breadcrumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Blog', path: '/blog' },
+          { name: article.title, path: `/blog/${article.slug}` },
+        ],
+      };
+    }
+    return {
+      path: cleanPath,
+      title: 'Guide | PRATIBHA Blog',
+      description: 'Practical digital skills and AI learning guide from the PRATIBHA Team.',
+      kind: 'blog-article',
+      indexable: true,
+      priority: 0.7,
+      changefreq: 'monthly',
+      ogType: 'article',
+    };
+  }
+
+  return STATIC_PUBLIC_SEO_PAGES[0];
+}
+
+export function buildSitemapXml(
+  origin: string,
+  pages: SeoPageMeta[],
+  lastmodIso?: string,
+): string {
+  const base = normalizeSiteOrigin(origin);
+  const lastmod = (lastmodIso || new Date().toISOString()).slice(0, 10);
+  const unique = new Map<string, SeoPageMeta>();
+  for (const page of pages) {
+    if (!page.indexable || isPrivateNoindexPath(page.path)) continue;
+    if (!unique.has(page.path)) {
+      unique.set(page.path, page);
+    }
+  }
+
+  const urls = Array.from(unique.values()).map((page) => {
+    const loc = buildCanonicalUrl(page.path, base);
+    return [
+      '  <url>',
+      `    <loc>${escapeXml(loc)}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      `    <changefreq>${page.changefreq}</changefreq>`,
+      `    <priority>${page.priority.toFixed(1)}</priority>`,
+      '  </url>',
+    ].join('\n');
+  });
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
+
+export function buildRobotsTxt(origin: string): string {
+  const base = normalizeSiteOrigin(origin);
+  const lines = [
+    'User-agent: *',
+    'Allow: /',
+    `Allow: /${SEO_VERIFICATION_FILE}`,
+    ...PRIVATE_DISALLOW_PATHS.map((p) => `Disallow: ${p}`),
+    '',
+    `Sitemap: ${base}/sitemap.xml`,
+    '',
+  ];
+  return lines.join('\n');
+}
+
+export function buildOrganizationJsonLd(origin: string): Record<string, unknown> {
+  const base = normalizeSiteOrigin(origin);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'PRATIBHA',
+    url: base,
+    email: 'prodevilgamer.aaa@gmail.com',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: 'prodevilgamer.aaa@gmail.com',
+      availableLanguage: ['English', 'Hindi'],
+    },
+  };
+}
+
+export function buildWebAppJsonLd(origin: string): Record<string, unknown> {
+  const base = normalizeSiteOrigin(origin);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'PRATIBHA',
+    url: base,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'All',
+    inLanguage: 'en-IN',
+    description:
+      'Personal skill-to-income learning platform helping students and beginners in India build practical digital skills with AI feedback and proof-backed portfolios.',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'INR',
+      description: 'Free starter plan with optional PRATIBHA PRO upgrade.',
+    },
+  };
+}
+
+export function buildBreadcrumbJsonLd(
+  origin: string,
+  items: Array<{ name: string; path: string }>,
+): Record<string, unknown> {
+  const base = normalizeSiteOrigin(origin);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: buildCanonicalUrl(item.path, base),
+    })),
+  };
+}
+
+export function buildCourseJsonLd(
+  origin: string,
+  meta: SeoPageMeta,
+): Record<string, unknown> | null {
+  if (!meta.courseMeta) return null;
+  const base = normalizeSiteOrigin(origin);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: meta.courseMeta.name,
+    description: meta.courseMeta.description,
+    url: buildCanonicalUrl(meta.path, base),
+    educationalLevel: meta.courseMeta.difficulty,
+    provider: {
+      '@type': 'Organization',
+      name: 'PRATIBHA',
+      url: base,
+    },
+    offers: meta.courseMeta.isFree
+      ? { '@type': 'Offer', price: '0', priceCurrency: 'INR', category: 'Free' }
+      : { '@type': 'Offer', price: '299', priceCurrency: 'INR', category: 'Subscription' },
+  };
+}
+
+export function buildArticleJsonLd(
+  origin: string,
+  article: SeoBlogArticleInput,
+): Record<string, unknown> {
+  const base = normalizeSiteOrigin(origin);
+  const url = buildCanonicalUrl(`/blog/${article.slug}`, base);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.metaDescription || article.excerpt,
+    mainEntityOfPage: url,
+    url,
+    author: {
+      '@type': 'Organization',
+      name: article.authorName || 'PRATIBHA Team',
+      url: base,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'PRATIBHA',
+      url: base,
+    },
+    datePublished: article.publishedAt || undefined,
+    dateModified: article.updatedAt || article.publishedAt || undefined,
+  };
+}
+
+export function buildJsonLdGraphForMeta(
+  origin: string,
+  meta: SeoPageMeta,
+  article?: SeoBlogArticleInput | null,
+): Array<Record<string, unknown>> {
+  const graph: Array<Record<string, unknown>> = [];
+  if (meta.kind === 'home') {
+    graph.push(buildOrganizationJsonLd(origin));
+    graph.push(buildWebAppJsonLd(origin));
+  }
+  if (meta.courseMeta) {
+    const course = buildCourseJsonLd(origin, meta);
+    if (course) graph.push(course);
+  }
+  if (article) {
+    graph.push(buildArticleJsonLd(origin, article));
+  }
+  if (meta.breadcrumbs && meta.breadcrumbs.length > 0) {
+    graph.push(buildBreadcrumbJsonLd(origin, meta.breadcrumbs));
+  }
+  return graph;
+}
+
+export function extractMarkdownInternalLinks(markdown: string): string[] {
+  const out: string[] = [];
+  const regex = /\[[^\]]+\]\((\/[^)\s#?]+)(?:[?#][^)]*)?\)/g;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(markdown)) !== null) {
+    if (match[1]) out.push(match[1]);
+  }
+  return out;
+}
+
+export function auditSeoEntries(params: {
+  pages: SeoPageMeta[];
+  articles?: SeoBlogArticleInput[];
+}): SeoAuditSummary {
+  const issues: SeoAuditIssue[] = [];
+  const titleMap = new Map<string, string[]>();
+  const descMap = new Map<string, string[]>();
+  const validPaths = new Set<string>(params.pages.map((p) => p.path));
+
+  let missingTitles = 0;
+  let missingDescriptions = 0;
+  let validMetadataCount = 0;
+
+  for (const page of params.pages) {
+    if (!page.indexable) continue;
+    const title = page.title.trim();
+    const desc = page.description.trim();
+    let pageHasError = false;
+
+    if (!title) {
+      missingTitles++;
+      pageHasError = true;
+      issues.push({
+        path: page.path,
+        severity: 'error',
+        code: 'missing_title',
+        message: 'Page is missing a title tag.',
+      });
+    } else {
+      const normalizedTitle = title.toLowerCase();
+      titleMap.set(normalizedTitle, [...(titleMap.get(normalizedTitle) ?? []), page.path]);
+      if (title.length < 25) {
+        issues.push({
+          path: page.path,
+          severity: 'warning',
+          code: 'title_too_short',
+          message: `Title is short (${title.length} chars). Aim for 30–60 chars.`,
+        });
+      } else if (title.length > 68) {
+        issues.push({
+          path: page.path,
+          severity: 'warning',
+          code: 'title_too_long',
+          message: `Title may truncate (${title.length} chars). Aim for 30–60 chars.`,
+        });
+      }
+    }
+
+    if (!desc) {
+      missingDescriptions++;
+      pageHasError = true;
+      issues.push({
+        path: page.path,
+        severity: 'error',
+        code: 'missing_description',
+        message: 'Page is missing a meta description.',
+      });
+    } else {
+      const normalizedDesc = desc.toLowerCase();
+      descMap.set(normalizedDesc, [...(descMap.get(normalizedDesc) ?? []), page.path]);
+      if (desc.length < 70) {
+        issues.push({
+          path: page.path,
+          severity: 'warning',
+          code: 'description_too_short',
+          message: `Description is short (${desc.length} chars). Aim for 120–160 chars.`,
+        });
+      } else if (desc.length > 168) {
+        issues.push({
+          path: page.path,
+          severity: 'warning',
+          code: 'description_too_long',
+          message: `Description may truncate (${desc.length} chars). Aim for 120–160 chars.`,
+        });
+      }
+    }
+
+    if (!pageHasError) {
+      validMetadataCount++;
+    }
+  }
+
+  let duplicateTitles = 0;
+  for (const [, paths] of titleMap) {
+    if (paths.length > 1) {
+      duplicateTitles++;
+      issues.push({
+        path: paths.join(', '),
+        severity: 'warning',
+        code: 'duplicate_title',
+        message: `Duplicate title shared by ${paths.length} public URLs.`,
+      });
+    }
+  }
+
+  let duplicateDescriptions = 0;
+  for (const [, paths] of descMap) {
+    if (paths.length > 1) {
+      duplicateDescriptions++;
+      issues.push({
+        path: paths.join(', '),
+        severity: 'warning',
+        code: 'duplicate_description',
+        message: `Duplicate meta description shared by ${paths.length} public URLs.`,
+      });
+    }
+  }
+
+  let brokenInternalLinks = 0;
+  for (const article of params.articles ?? []) {
+    const links = extractMarkdownInternalLinks(article.bodyMarkdown || '');
+    for (const target of links) {
+      const normalized = target.length > 1 ? target.replace(/\/+$/, '') : '/';
+      if (!validPaths.has(normalized) && !isPrivateNoindexPath(normalized)) {
+        brokenInternalLinks++;
+        issues.push({
+          path: `/blog/${article.slug}`,
+          severity: 'error',
+          code: 'broken_internal_link',
+          message: `Article links to an unknown internal path: ${target}`,
+        });
+      }
+    }
+    for (const skillId of article.relatedSkillIds ?? []) {
+      if (!validPaths.has(`/skill-library/${skillId}`)) {
+        brokenInternalLinks++;
+        issues.push({
+          path: `/blog/${article.slug}`,
+          severity: 'error',
+          code: 'broken_internal_link',
+          message: `Related skill ID does not exist in Skill Library: ${skillId}`,
+        });
+      }
+    }
+  }
+
+  const errorsCount = issues.filter((i) => i.severity === 'error').length;
+  const warningsCount = issues.filter((i) => i.severity === 'warning').length;
+
+  return {
+    totalPublicUrls: params.pages.filter((p) => p.indexable).length,
+    missingTitles,
+    missingDescriptions,
+    duplicateTitles,
+    duplicateDescriptions,
+    brokenInternalLinks,
+    warningsCount,
+    errorsCount,
+    validMetadataCount,
+    issues,
+  };
+}

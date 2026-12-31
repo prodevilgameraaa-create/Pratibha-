@@ -70,6 +70,8 @@ export function SoftwareProjectsPanel({
                 <img
                   src={PROJECT_IMAGES[p.imageKey]}
                   alt={`${p.title} visual preview`}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                 />

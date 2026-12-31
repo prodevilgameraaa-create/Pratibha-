@@ -238,6 +238,8 @@ export default function SoftwareMasterclassPage() {
                 <img
                   src={overview.previewImageUrl}
                   alt="AI Software Builder Masterclass 3D architecture preview"
+                  decoding="async"
+                  fetchPriority="high"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
                 />
@@ -357,6 +359,8 @@ export default function SoftwareMasterclassPage() {
                 <img
                   src={overview.previewImageUrl}
                   alt="AI Software Builder Masterclass 3D architecture"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
                 />

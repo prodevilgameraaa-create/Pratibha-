@@ -988,6 +988,41 @@ function initSchema(db: DatabaseSync): void {
     CREATE INDEX IF NOT EXISTS idx_uploaded_assets_purpose ON uploaded_assets(purpose, created_at);
     CREATE INDEX IF NOT EXISTS idx_ai_usage_created ON ai_usage_logs(created_at);
     CREATE INDEX IF NOT EXISTS idx_ai_usage_action ON ai_usage_logs(action, status);
+
+    CREATE TABLE IF NOT EXISTS seo_articles (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      meta_title TEXT,
+      meta_description TEXT,
+      category TEXT NOT NULL DEFAULT 'Digital Skills',
+      excerpt TEXT NOT NULL DEFAULT '',
+      body_markdown TEXT NOT NULL DEFAULT '',
+      related_skill_ids_json TEXT NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL DEFAULT 'draft',
+      author_name TEXT NOT NULL DEFAULT 'PRATIBHA Team',
+      reading_time_minutes INTEGER NOT NULL DEFAULT 4,
+      published_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS seo_indexed_pages (
+      url_path TEXT PRIMARY KEY,
+      status TEXT NOT NULL DEFAULT 'pending',
+      last_checked_at TEXT,
+      note TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS seo_audit_checks (
+      check_key TEXT PRIMARY KEY,
+      completed INTEGER NOT NULL DEFAULT 0,
+      note TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_seo_articles_status ON seo_articles(status, published_at);
   `);
 
   // Safe idempotent column migrations for Account ID & single-use recovery code tracking
