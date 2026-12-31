@@ -30,6 +30,8 @@ import { normalizeEmail } from '../../src/lib/authAndSyncRules.ts';
 import { isExclusiveOwnerAccount } from '../../src/lib/ownerModerationRules.ts';
 import {
   authenticateExclusiveOwnerAccount,
+  createPersistentAuthSessionForUser,
+  ensureEnvConfiguredOwnerAccount,
   getAuthenticatedUserFromRequest,
   hasExclusiveOwnerAccount,
   initializeExclusiveOwnerUserAccount,
@@ -1387,22 +1389,26 @@ export async function loginOwnerWithPasscode(
     if (!verifyMerchantAdminKey(rawPassword.trim())) {
       return { ok: false, code: 'INVALID_OWNER_KEY', error: 'Incorrect owner passcode.', status: 401 };
     }
+    const ensured = ensureEnvConfiguredOwnerAccount();
+    const ownerUser = ensured.user;
+    const authToken = ownerUser ? createPersistentAuthSessionForUser(ownerUser.id) : null;
     const session = signAndPersistOwnerSession({
-      mode: 'env',
+      mode: ownerUser ? 'account' : 'env',
+      ownerUserId: ownerUser?.id ?? null,
       ownerEmail: configuredOwnerEmail,
     });
     recordOwnerAuditLog({
       actorEmail: configuredOwnerEmail,
       actionType: 'OWNER_LOGIN',
       targetType: 'owner_sessions',
-      targetId: 'env',
+      targetId: ownerUser?.id ?? 'env',
       detailsSummary: 'Authenticated owner session via server secret.',
     });
     return {
       ok: true,
       ownerToken: session.ownerToken,
-      authToken: null,
-      user: null,
+      authToken,
+      user: ownerUser,
       expiresAt: session.expiresAt,
       ownerEmail: configuredOwnerEmail,
       verifiedRole: 'owner',
@@ -1453,7 +1459,7 @@ export async function verifyAuthenticatedOwnerSession(
       expiresAt: string;
       ownerEmail: string;
       verifiedRole: 'owner';
-      envManaged: false;
+      envManaged: boolean;
     }
   | { ok: false; code: string; error: string; status: number }
 > {
@@ -1503,7 +1509,7 @@ export async function verifyAuthenticatedOwnerSession(
     expiresAt: session.expiresAt,
     ownerEmail: ownerRow.email,
     verifiedRole: 'owner',
-    envManaged: false,
+    envManaged: isMerchantAdminKeyConfigured(),
   };
 }
 

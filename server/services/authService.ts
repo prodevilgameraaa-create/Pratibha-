@@ -32,7 +32,11 @@ import type {
   Submission,
 } from '../../src/types/pratibha.ts';
 import { getDb } from './db.ts';
-import { getConfiguredOwnerEmail } from './upiService.ts';
+import {
+  getConfiguredOwnerEmail,
+  isMerchantAdminKeyConfigured,
+  verifyMerchantAdminKey,
+} from './upiService.ts';
 
 function normalizeStoredUserRole(role: string): AuthUser['role'] {
   if (role === 'owner') return 'owner';
@@ -437,6 +441,41 @@ export function loginAccount(params: {
     return { ok: false, code: 'PASSWORD_REQUIRED', error: 'Enter your password.', status: 400 };
   }
 
+  const configuredOwnerEmail = getConfiguredOwnerEmail();
+  if (
+    configuredOwnerEmail &&
+    emailCheck.email === configuredOwnerEmail &&
+    Boolean(process.env.OWNER_PASSCODE?.trim()) &&
+    isMerchantAdminKeyConfigured()
+  ) {
+    if (!verifyMerchantAdminKey(params.password)) {
+      return {
+        ok: false,
+        code: 'INVALID_CREDENTIALS',
+        error: 'Incorrect email or password.',
+        status: 401,
+      };
+    }
+
+    const ensured = ensureEnvConfiguredOwnerAccount();
+    if (!ensured.user) {
+      return {
+        ok: false,
+        code: 'OWNER_ACCOUNT_CONFLICT',
+        error:
+          'Unable to sign in because the configured owner email conflicts with an existing account record.',
+        status: 409,
+      };
+    }
+
+    const authToken = createSessionForUser(ensured.user.id);
+    return {
+      ok: true,
+      user: ensured.user,
+      authToken,
+    };
+  }
+
   const db = getDb();
   const row = db
     .prepare('SELECT * FROM users WHERE email = ? LIMIT 1')
@@ -479,6 +518,159 @@ export function loginAccount(params: {
     },
     authToken,
   };
+}
+
+export function ensureEnvConfiguredOwnerAccount(): {
+  status:
+    | 'not_configured'
+    | 'already_exists'
+    | 'created'
+    | 'conflict_other_owner'
+    | 'email_conflict'
+    | 'invalid_config';
+  user: AuthUser | null;
+  message?: string;
+} {
+  const configuredOwnerEmail = getConfiguredOwnerEmail();
+  const rawPasscode = process.env.OWNER_PASSCODE?.trim() ?? '';
+  if (!configuredOwnerEmail || !rawPasscode) {
+    return { status: 'not_configured', user: null };
+  }
+
+  const passCheck = validateOwnerPasscodeInput(rawPasscode);
+  if (!passCheck.ok) {
+    return {
+      status: 'invalid_config',
+      user: null,
+      message: 'OWNER_PASSCODE does not meet minimum strength requirements.',
+    };
+  }
+  if (process.env.NODE_ENV === 'production' && passCheck.passcode.length < 10) {
+    return {
+      status: 'invalid_config',
+      user: null,
+      message: 'OWNER_PASSCODE must be at least 10 characters in production.',
+    };
+  }
+
+  const db = getDb();
+  const mapRowToUser = (row: {
+    id: string;
+    account_id: string | null;
+    email: string;
+    display_name: string;
+    role: string;
+    subscriber_id: string;
+    created_at: string;
+    updated_at: string;
+  }): AuthUser => ({
+    id: row.id,
+    accountId: row.account_id || '',
+    email: row.email,
+    displayName: row.display_name,
+    role: normalizeStoredUserRole(row.role),
+    subscriberId: row.subscriber_id,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  });
+
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const existingOwner = db
+      .prepare(
+        "SELECT id, account_id, email, display_name, role, subscriber_id, created_at, updated_at FROM users WHERE role = 'owner' LIMIT 1",
+      )
+      .get() as
+      | {
+          id: string;
+          account_id: string | null;
+          email: string;
+          display_name: string;
+          role: string;
+          subscriber_id: string;
+          created_at: string;
+          updated_at: string;
+        }
+      | undefined;
+
+    if (existingOwner) {
+      db.exec('COMMIT');
+      if (existingOwner.email.trim().toLowerCase() === configuredOwnerEmail) {
+        return { status: 'already_exists', user: mapRowToUser(existingOwner) };
+      }
+      return {
+        status: 'conflict_other_owner',
+        user: null,
+        message: 'Another owner account already exists in the database; refusing to overwrite or duplicate.',
+      };
+    }
+
+    const emailCollision = db
+      .prepare('SELECT id, role FROM users WHERE email = ? LIMIT 1')
+      .get(configuredOwnerEmail) as { id?: string; role?: string } | undefined;
+    if (emailCollision?.id) {
+      db.exec('COMMIT');
+      return {
+        status: 'email_conflict',
+        user: null,
+        message: 'A non-owner user row already uses OWNER_EMAIL; refusing to auto-elevate.',
+      };
+    }
+
+    const now = new Date().toISOString();
+    const userId = `u_owner_${crypto.randomBytes(8).toString('hex')}`;
+    const accountId = generateUniqueAccountId();
+    const displayName = 'PRATIBHA Owner';
+    const passwordSalt = crypto.randomBytes(16).toString('hex');
+    const passwordHash = hashSecret(passCheck.passcode, passwordSalt);
+    const recoveryCode = generateRecoveryCode();
+    const recoverySalt = crypto.randomBytes(16).toString('hex');
+    const recoveryHash = hashSecret(recoveryCode, recoverySalt);
+    const subscriberId = `sub_owner_${crypto.randomBytes(10).toString('hex')}`;
+
+    db.prepare(`
+      INSERT INTO users (
+        id, account_id, email, display_name, role, password_salt, password_hash,
+        recovery_salt, recovery_hash, recovery_status, recovery_generated_at,
+        recovery_used_at, recovery_version, subscriber_id, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, 'owner', ?, ?, ?, ?, 'active', ?, NULL, 1, ?, ?, ?)
+    `).run(
+      userId,
+      accountId,
+      configuredOwnerEmail,
+      displayName,
+      passwordSalt,
+      passwordHash,
+      recoverySalt,
+      recoveryHash,
+      now,
+      subscriberId,
+      now,
+      now,
+    );
+
+    db.exec('COMMIT');
+    return {
+      status: 'created',
+      user: {
+        id: userId,
+        accountId,
+        email: configuredOwnerEmail,
+        displayName,
+        role: 'owner',
+        subscriberId,
+        createdAt: now,
+        updatedAt: now,
+      },
+    };
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
+export function createPersistentAuthSessionForUser(userId: string): string {
+  return createSessionForUser(userId);
 }
 
 export function hasExclusiveOwnerAccount(): {

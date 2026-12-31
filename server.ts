@@ -30,7 +30,10 @@ import { workshopsRouter } from './server/routes/workshops.ts';
 import { assetsRouter } from './server/routes/assets.ts';
 import { webEditorRouter } from './server/routes/webEditor.ts';
 import { ownerOpsRouter } from './server/routes/ownerOps.ts';
-import { hasExclusiveOwnerAccount } from './server/services/authService.ts';
+import {
+  ensureEnvConfiguredOwnerAccount,
+  hasExclusiveOwnerAccount,
+} from './server/services/authService.ts';
 import { getDb, getDbStartupDiagnostics, isSupabaseEnvConfigured } from './server/services/db.ts';
 import { attachLiveClassroomWebSocket } from './server/services/liveClassroomService.ts';
 import { startPulseScheduler } from './server/services/pulseService.ts';
@@ -52,6 +55,18 @@ async function startServer() {
 
   // Initialize SQLite relational database on boot
   getDb();
+
+  // Idempotently ensure the configured OWNER_EMAIL account exists without overwriting existing credentials
+  const ownerInit = ensureEnvConfiguredOwnerAccount();
+  if (ownerInit.status === 'created') {
+    console.info('[PRATIBHA config] Initialized owner account from OWNER_EMAIL environment configuration.');
+  } else if (
+    ownerInit.status === 'conflict_other_owner' ||
+    ownerInit.status === 'email_conflict' ||
+    ownerInit.status === 'invalid_config'
+  ) {
+    console.warn(`[PRATIBHA config] ${ownerInit.message}`);
+  }
 
   const app = express();
   const port = Number(process.env.PORT) || 3000;

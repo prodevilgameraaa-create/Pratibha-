@@ -516,7 +516,9 @@ export default function OwnerDashboardPage() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-slate-400">Configured Owner Email</span>
                     <span className="font-mono-num font-semibold text-cyan-300">
-                      {authState?.ownerEmailConfigured || 'Configured via OWNER_EMAIL'}
+                      {authState?.ownerEmailConfigured
+                        ? 'Configured on server (OWNER_EMAIL)'
+                        : 'Not configured via OWNER_EMAIL'}
                     </span>
                   </div>
                   <div className="mt-1.5 flex items-center justify-between gap-2">
