@@ -131,16 +131,16 @@ export default function LandingPage() {
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <p className="text-sm font-semibold tracking-wide text-cyan-300">
-              PRATIBHA · प्रतिभा · YOUR TALENT. YOUR UNIVERSE.
+              PRATIBHA BY PALIWAL · प्रतिभा · YOUR TALENT. YOUR UNIVERSE.
             </p>
             <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08] [text-wrap:balance]">
               YOUR POTENTIAL HAS{' '}
               <span className="pratibha-chrome-text">NO LIMITS.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              Discover skills. Build real projects. Create your future. Don&apos;t just learn a
-              skill — build something you can sell through 14 practical missions, honest Gemini AI
-              critique, and verified proof of work.
+              Learn skills and build your future with PRATIBHA BY PALIWAL. Don&apos;t just watch
+              tutorials — build real projects you can showcase through 14 practical missions, honest
+              Gemini AI critique, and verified proof of work.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -521,11 +521,89 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Explore Public Learning Paths (Descriptive Internal Links) */}
+      <section className="relative z-10 border-t border-white/10 bg-[#080C1F]/60 py-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+              Explore PRATIBHA BY PALIWAL
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-white">
+              Structured Paths to Learn Digital Skills
+            </h2>
+          </div>
+
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                to: '/skill-library',
+                title: '90 Practical Digital Skill Paths',
+                desc: 'Browse beginner-to-advanced courses across design, writing, coding, AI, and marketing.',
+              },
+              {
+                to: '/earning-roadmap',
+                title: 'Beginner Earning Roadmaps',
+                desc: 'Step-by-step roadmaps covering realistic services, practice projects, and safe platforms.',
+              },
+              {
+                to: '/blog',
+                title: 'Learning Guides & Blog',
+                desc: 'Practical articles on digital skill development, AI tools, and building proof-backed portfolios.',
+              },
+              {
+                to: '/masterclass',
+                title: '15-Day Creative Masterclass',
+                desc: 'A guided 15-day project track from fundamentals to a finished portfolio piece.',
+              },
+              {
+                to: '/software-masterclass',
+                title: 'AI Software Builder Masterclass',
+                desc: 'Plan, build, test, and deploy real software projects with AI-assisted workflows.',
+              },
+              {
+                to: '/business-opportunities',
+                title: 'Beginner Business Opportunities',
+                desc: 'Explore practical digital service ideas and local business offers suited for beginners.',
+              },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="group rounded-2xl border border-white/10 bg-[#0B1120]/80 p-5 transition-colors hover:border-cyan-400/40"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display text-base font-semibold text-white group-hover:text-cyan-200">
+                    {item.title}
+                  </h3>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-cyan-300" />
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-slate-400">{item.desc}</p>
+              </Link>
+            ))}
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-300">
+            <Link to="/investment-academy" className="underline decoration-white/20 underline-offset-4 hover:text-cyan-300">
+              Personal Finance Literacy Basics
+            </Link>
+            <Link to="/pro" className="underline decoration-white/20 underline-offset-4 hover:text-cyan-300">
+              Compare Free &amp; PRATIBHA PRO Plans
+            </Link>
+            <Link to="/school-pilot" className="underline decoration-white/20 underline-offset-4 hover:text-cyan-300">
+              School &amp; College Pilot Program
+            </Link>
+            <Link to="/contact" className="underline decoration-white/20 underline-offset-4 hover:text-cyan-300">
+              Contact the PRATIBHA Team
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <footer className="relative z-10 border-t border-white/10 bg-[#050816]/85 py-8 text-xs text-slate-400">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-4 sm:px-6 lg:flex-row lg:px-8">
           <div className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
             <span className="font-medium text-slate-300">
-              PRATIBHA (प्रतिभा) · Skill-to-Income Operating System
+              PRATIBHA BY PALIWAL (प्रतिभा) · Learn Skills &amp; Build Your Future
             </span>
             <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 lg:justify-start">
               <span className="text-slate-400">Official Business Contact:</span>

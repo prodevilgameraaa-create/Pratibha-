@@ -2,7 +2,11 @@ import { ALL_BUILTIN_EARNING_ROADMAPS } from '../data/earningRoadmaps/index.ts';
 import { BUILTIN_SKILL_LIBRARY } from '../data/skillLibrary/index.ts';
 
 export const DEFAULT_PRODUCTION_SITE_URL = 'https://pratibha-by-paliwal.onrender.com';
-export const SEO_SITE_NAME = 'PRATIBHA';
+export const SEO_SITE_NAME = 'PRATIBHA BY PALIWAL';
+export const SEO_SITE_ALT_NAME = 'PRATIBHA';
+export const SEO_HOMEPAGE_TITLE = 'PRATIBHA BY PALIWAL – Learn Skills & Build Your Future';
+export const SEO_HOMEPAGE_DESCRIPTION =
+  'Learn practical digital skills and build your future with PRATIBHA BY PALIWAL through guided missions, AI feedback, and proof-backed portfolios.';
 export const SEO_VERIFICATION_FILE = 'google027e8b96e0f5c4d5.html';
 
 export type SeoPageKind =
@@ -129,9 +133,8 @@ export function escapeXml(raw: string): string {
 export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   {
     path: '/',
-    title: 'PRATIBHA — Practical Digital Skills & AI Learning Platform',
-    description:
-      'Build practical digital skills with guided beginner missions, AI-powered feedback, and proof-backed portfolios. Designed for students and beginners in India.',
+    title: SEO_HOMEPAGE_TITLE,
+    description: SEO_HOMEPAGE_DESCRIPTION,
     kind: 'home',
     indexable: true,
     priority: 1.0,
@@ -579,8 +582,9 @@ export function buildOrganizationJsonLd(origin: string): Record<string, unknown>
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'PRATIBHA',
-    url: base,
+    name: SEO_SITE_NAME,
+    alternateName: SEO_SITE_ALT_NAME,
+    url: `${base}/`,
     email: 'prodevilgamer.aaa@gmail.com',
     contactPoint: {
       '@type': 'ContactPoint',
@@ -591,18 +595,36 @@ export function buildOrganizationJsonLd(origin: string): Record<string, unknown>
   };
 }
 
+export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
+  const base = normalizeSiteOrigin(origin);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SEO_SITE_NAME,
+    alternateName: SEO_SITE_ALT_NAME,
+    url: `${base}/`,
+    inLanguage: 'en-IN',
+    description: SEO_HOMEPAGE_DESCRIPTION,
+    publisher: {
+      '@type': 'Organization',
+      name: SEO_SITE_NAME,
+      url: `${base}/`,
+    },
+  };
+}
+
 export function buildWebAppJsonLd(origin: string): Record<string, unknown> {
   const base = normalizeSiteOrigin(origin);
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'PRATIBHA',
-    url: base,
+    name: SEO_SITE_NAME,
+    alternateName: SEO_SITE_ALT_NAME,
+    url: `${base}/`,
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'All',
     inLanguage: 'en-IN',
-    description:
-      'Personal skill-to-income learning platform helping students and beginners in India build practical digital skills with AI feedback and proof-backed portfolios.',
+    description: SEO_HOMEPAGE_DESCRIPTION,
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -644,8 +666,8 @@ export function buildCourseJsonLd(
     educationalLevel: meta.courseMeta.difficulty,
     provider: {
       '@type': 'Organization',
-      name: 'PRATIBHA',
-      url: base,
+      name: SEO_SITE_NAME,
+      url: `${base}/`,
     },
     offers: meta.courseMeta.isFree
       ? { '@type': 'Offer', price: '0', priceCurrency: 'INR', category: 'Free' }
@@ -669,12 +691,12 @@ export function buildArticleJsonLd(
     author: {
       '@type': 'Organization',
       name: article.authorName || 'PRATIBHA Team',
-      url: base,
+      url: `${base}/`,
     },
     publisher: {
       '@type': 'Organization',
-      name: 'PRATIBHA',
-      url: base,
+      name: SEO_SITE_NAME,
+      url: `${base}/`,
     },
     datePublished: article.publishedAt || undefined,
     dateModified: article.updatedAt || article.publishedAt || undefined,
@@ -689,6 +711,7 @@ export function buildJsonLdGraphForMeta(
   const graph: Array<Record<string, unknown>> = [];
   if (meta.kind === 'home') {
     graph.push(buildOrganizationJsonLd(origin));
+    graph.push(buildWebSiteJsonLd(origin));
     graph.push(buildWebAppJsonLd(origin));
   }
   if (meta.courseMeta) {
@@ -702,6 +725,92 @@ export function buildJsonLdGraphForMeta(
     graph.push(buildBreadcrumbJsonLd(origin, meta.breadcrumbs));
   }
   return graph;
+}
+
+function escapeJsonForScriptTag(json: string): string {
+  return json.replace(/</g, '\\u003c');
+}
+
+export function injectSeoMetaIntoHtml(
+  html: string,
+  origin: string,
+  meta: SeoPageMeta,
+  article?: SeoBlogArticleInput | null,
+): string {
+  const canonicalUrl = buildCanonicalUrl(meta.path, origin);
+  const robotsValue = meta.indexable ? 'index, follow' : 'noindex, nofollow';
+  const graph = buildJsonLdGraphForMeta(origin, meta, article);
+  const safeTitle = escapeXml(meta.title);
+  const safeDesc = escapeXml(meta.description);
+  const safeCanonical = escapeXml(canonicalUrl);
+  const safeSiteName = escapeXml(SEO_SITE_NAME);
+
+  let out = html;
+  out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
+  out = out.replace(
+    /<meta\s+name="description"[^>]*\/?>/i,
+    `<meta name="description" content="${safeDesc}" />`,
+  );
+  out = out.replace(
+    /<meta\s+name="robots"[^>]*\/?>/i,
+    `<meta name="robots" content="${robotsValue}" />`,
+  );
+  if (/<link\s+rel="canonical"[^>]*\/?>/i.test(out)) {
+    out = out.replace(
+      /<link\s+rel="canonical"[^>]*\/?>/i,
+      `<link rel="canonical" href="${safeCanonical}" />`,
+    );
+  } else {
+    out = out.replace('</head>', `    <link rel="canonical" href="${safeCanonical}" />\n  </head>`);
+  }
+  out = out.replace(
+    /<meta\s+property="og:site_name"[^>]*\/?>/i,
+    `<meta property="og:site_name" content="${safeSiteName}" />`,
+  );
+  out = out.replace(
+    /<meta\s+property="og:type"[^>]*\/?>/i,
+    `<meta property="og:type" content="${escapeXml(meta.ogType)}" />`,
+  );
+  out = out.replace(
+    /<meta\s+property="og:title"[^>]*\/?>/i,
+    `<meta property="og:title" content="${safeTitle}" />`,
+  );
+  out = out.replace(
+    /<meta\s+property="og:description"[^>]*\/?>/i,
+    `<meta property="og:description" content="${safeDesc}" />`,
+  );
+  if (/<meta\s+property="og:url"[^>]*\/?>/i.test(out)) {
+    out = out.replace(
+      /<meta\s+property="og:url"[^>]*\/?>/i,
+      `<meta property="og:url" content="${safeCanonical}" />`,
+    );
+  } else {
+    out = out.replace(
+      '</head>',
+      `    <meta property="og:url" content="${safeCanonical}" />\n  </head>`,
+    );
+  }
+  out = out.replace(
+    /<meta\s+name="twitter:title"[^>]*\/?>/i,
+    `<meta name="twitter:title" content="${safeTitle}" />`,
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:description"[^>]*\/?>/i,
+    `<meta name="twitter:description" content="${safeDesc}" />`,
+  );
+
+  const jsonLdScript = graph.length
+    ? `<script id="pratibha-jsonld" type="application/ld+json">${escapeJsonForScriptTag(
+        JSON.stringify(graph.length === 1 ? graph[0] : graph),
+      )}</script>`
+    : '';
+  if (/<script\s+id="pratibha-jsonld"[\s\S]*?<\/script>/i.test(out)) {
+    out = out.replace(/<script\s+id="pratibha-jsonld"[\s\S]*?<\/script>/i, jsonLdScript);
+  } else if (jsonLdScript) {
+    out = out.replace('</head>', `    ${jsonLdScript}\n  </head>`);
+  }
+
+  return out;
 }
 
 export function extractMarkdownInternalLinks(markdown: string): string[] {

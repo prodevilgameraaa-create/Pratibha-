@@ -40,6 +40,10 @@ import { attachLiveClassroomWebSocket } from './server/services/liveClassroomSer
 import { startPulseScheduler } from './server/services/pulseService.ts';
 import { startSubscriptionExpiryScheduler } from './server/services/subscriptionStore.ts';
 import {
+  getEffectiveSeoSiteOrigin,
+  renderSeoHtmlForRoute,
+} from './server/services/seoService.ts';
+import {
   getServerIntegrationReadiness,
   validateProductionBootConfig,
 } from './server/services/runtimeConfig.ts';
@@ -201,7 +205,21 @@ async function startServer() {
       }
       const indexFile = path.join(distPath, 'index.html');
       if (fs.existsSync(indexFile)) {
-        res.sendFile(indexFile);
+        const forwardedProto = req.headers['x-forwarded-proto'];
+        const protocol =
+          typeof forwardedProto === 'string' && forwardedProto.trim()
+            ? forwardedProto.split(',')[0].trim()
+            : req.protocol;
+        const forwardedHost = req.headers['x-forwarded-host'];
+        const host =
+          (typeof forwardedHost === 'string' && forwardedHost.split(',')[0].trim()) ||
+          req.get('host') ||
+          '';
+        const origin = getEffectiveSeoSiteOrigin(host, protocol);
+        const rawHtml = fs.readFileSync(indexFile, 'utf8');
+        const seoHtml = renderSeoHtmlForRoute(rawHtml, origin, req.path);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.send(seoHtml);
       } else {
         res.status(404).send('Build output not found.');
       }

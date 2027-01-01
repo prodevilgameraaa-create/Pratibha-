@@ -10,8 +10,10 @@ import {
   buildRobotsTxt,
   buildSitemapXml,
   getAllCatalogPublicSeoPages,
+  injectSeoMetaIntoHtml,
   isPrivateNoindexPath,
   normalizeSiteOrigin,
+  resolveSeoMetaForPath,
   type SeoAuditSummary,
   type SeoBlogArticleInput,
 } from '../../src/lib/seoConfig.ts';
@@ -468,6 +470,19 @@ export function generateLiveSitemapXml(origin: string): string {
 
 export function generateLiveRobotsTxt(origin: string): string {
   return buildRobotsTxt(origin);
+}
+
+export function renderSeoHtmlForRoute(html: string, origin: string, pathname: string): string {
+  const cleanPath = (pathname || '/').split('?')[0].split('#')[0] || '/';
+  let publishedArticles: StoredSeoArticle[] = [];
+  let matchedArticle: StoredSeoArticle | null = null;
+  if (cleanPath.startsWith('/blog/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/blog/'.length).replace(/\/+$/, ''));
+    matchedArticle = getPublishedSeoArticleBySlug(slug);
+    if (matchedArticle) publishedArticles = [matchedArticle];
+  }
+  const meta = resolveSeoMetaForPath(cleanPath, publishedArticles);
+  return injectSeoMetaIntoHtml(html, origin, meta, matchedArticle);
 }
 
 export function getOwnerSeoOverview(origin: string): {

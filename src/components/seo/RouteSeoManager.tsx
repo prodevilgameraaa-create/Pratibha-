@@ -60,6 +60,7 @@ export function applySeoToDocument(
 
   setMetaTag('property', 'og:site_name', SEO_SITE_NAME);
   setMetaTag('property', 'og:type', meta.ogType);
+  setMetaTag('property', 'og:locale', 'en_IN');
   setMetaTag('property', 'og:title', meta.title);
   setMetaTag('property', 'og:description', meta.description);
   setMetaTag('property', 'og:url', canonicalUrl);
