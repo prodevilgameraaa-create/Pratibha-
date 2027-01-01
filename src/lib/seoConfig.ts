@@ -9,6 +9,11 @@ export const SEO_HOMEPAGE_DESCRIPTION =
   'PRATIBHA BY PALIWAL is an online learning platform helping beginners learn practical skills, explore AI tools, website development, and real projects.';
 export const SEO_ORGANIZATION_DESCRIPTION =
   'An online learning platform and practical skills education website helping students and beginners learn practical skills, explore AI tools, understand website development, build projects, and discover beginner-friendly earning opportunities.';
+export const SEO_FOUNDER_NAME = 'Raghav Paliwal';
+export const SEO_FOUNDER_DESCRIPTION =
+  'Young student and aspiring entrepreneur who created PRATIBHA BY PALIWAL at age 11 to help students and beginners develop practical skills, explore artificial intelligence, learn website development, build projects, and discover beginner-friendly earning opportunities.';
+export const SEO_PUBLIC_ROBOTS =
+  'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
 export const SEO_VERIFICATION_FILE = 'google027e8b96e0f5c4d5.html';
 
 export const FEATURED_PUBLIC_SEO_LINKS = {
@@ -163,9 +168,9 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/about',
-    title: 'About PRATIBHA BY PALIWAL – Online Learning Platform',
+    title: 'About PRATIBHA BY PALIWAL & Founder Raghav Paliwal',
     description:
-      'Learn about PRATIBHA BY PALIWAL, an online learning platform helping students and beginners build practical skills, explore AI tools, web design, and projects.',
+      'Learn about PRATIBHA BY PALIWAL, an online learning platform founded by Raghav Paliwal at age 11 to help beginners build practical skills, AI tools, and projects.',
     kind: 'about',
     indexable: true,
     priority: 0.85,
@@ -603,6 +608,7 @@ export function buildRobotsTxt(origin: string): string {
   const lines = [
     'User-agent: *',
     'Allow: /',
+    'Allow: /assets/',
     `Allow: /${SEO_VERIFICATION_FILE}`,
     ...PRIVATE_DISALLOW_PATHS.map((p) => `Disallow: ${p}`),
     '',
@@ -619,9 +625,23 @@ function getEntityIds(origin: string) {
     base,
     rootUrl,
     organizationId: `${base}/#organization`,
+    founderId: `${base}/#founder`,
     websiteId: `${base}/#website`,
     webpageId: `${base}/#webpage`,
     webappId: `${base}/#webapp`,
+  };
+}
+
+export function buildFounderPersonJsonLd(origin: string): Record<string, unknown> {
+  const ids = getEntityIds(origin);
+  return {
+    '@type': 'Person',
+    '@id': ids.founderId,
+    name: SEO_FOUNDER_NAME,
+    jobTitle: 'Founder',
+    description: SEO_FOUNDER_DESCRIPTION,
+    url: `${ids.base}/about#founder`,
+    worksFor: { '@id': ids.organizationId },
   };
 }
 
@@ -634,6 +654,7 @@ export function buildOrganizationJsonLd(origin: string): Record<string, unknown>
     alternateName: SEO_SITE_ALT_NAME,
     url: ids.rootUrl,
     description: SEO_ORGANIZATION_DESCRIPTION,
+    founder: { '@id': ids.founderId },
     email: 'prodevilgamer.aaa@gmail.com',
     contactPoint: {
       '@type': 'ContactPoint',
@@ -777,11 +798,13 @@ export function buildJsonLdGraphForMeta(
   const graph: Array<Record<string, unknown>> = [];
   if (meta.kind === 'home') {
     graph.push(buildOrganizationJsonLd(origin));
+    graph.push(buildFounderPersonJsonLd(origin));
     graph.push(buildWebSiteJsonLd(origin));
     graph.push(buildWebPageJsonLd(origin, meta, 'WebPage'));
     graph.push(buildWebAppJsonLd(origin));
   } else if (meta.kind === 'about') {
     graph.push(buildOrganizationJsonLd(origin));
+    graph.push(buildFounderPersonJsonLd(origin));
     graph.push(buildWebSiteJsonLd(origin));
     graph.push(buildWebPageJsonLd(origin, meta, 'AboutPage'));
   }
@@ -895,7 +918,7 @@ export function buildServerRootFallbackHtml(
     `<h1>${escapeXml(heading)}</h1>`,
     `<p>${escapeXml(introParagraph)}</p>`,
     meta.kind === 'home' || meta.kind === 'about'
-      ? `<p>Official website: <a href="${escapeXml(base)}/">${escapeXml(base)}/</a></p>`
+      ? `<p>Official website: <a href="${escapeXml(base)}/">${escapeXml(base)}/</a></p><section id="founder"><h2>Founder</h2><p><strong>${escapeXml(SEO_FOUNDER_NAME)}</strong> — ${escapeXml(SEO_FOUNDER_DESCRIPTION)}</p><p><a href="/about#founder">Read more about the founder on the About page</a></p></section>`
       : '',
     '<section><h2>Explore Platform Sections</h2><nav aria-label="Primary sections"><ul>',
     renderFallbackLinkList(coreLinks),
@@ -921,7 +944,7 @@ export function injectSeoMetaIntoHtml(
   publishedArticles: SeoBlogArticleInput[] = [],
 ): string {
   const canonicalUrl = buildCanonicalUrl(meta.path, origin);
-  const robotsValue = meta.indexable ? 'index, follow' : 'noindex, nofollow';
+  const robotsValue = meta.indexable ? SEO_PUBLIC_ROBOTS : 'noindex, nofollow';
   const graph = buildJsonLdGraphForMeta(origin, meta, article);
   const safeTitle = escapeXml(meta.title);
   const safeDesc = escapeXml(meta.description);

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
+  SEO_PUBLIC_ROBOTS,
   SEO_SITE_NAME,
   buildCanonicalUrl,
   buildJsonLdGraphForMeta,
@@ -56,7 +57,7 @@ export function applySeoToDocument(
 
   document.title = meta.title;
   setMetaTag('name', 'description', meta.description);
-  setMetaTag('name', 'robots', meta.indexable ? 'index, follow' : 'noindex, nofollow');
+  setMetaTag('name', 'robots', meta.indexable ? SEO_PUBLIC_ROBOTS : 'noindex, nofollow');
   setCanonicalLink(canonicalUrl);
 
   setMetaTag('property', 'og:site_name', SEO_SITE_NAME);

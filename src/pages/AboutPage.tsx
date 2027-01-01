@@ -20,6 +20,8 @@ import {
 import {
   DEFAULT_PRODUCTION_SITE_URL,
   FEATURED_PUBLIC_SEO_LINKS,
+  SEO_FOUNDER_DESCRIPTION,
+  SEO_FOUNDER_NAME,
   SEO_ORGANIZATION_DESCRIPTION,
   SEO_SITE_NAME,
 } from '../lib/seoConfig.ts';
@@ -102,6 +104,15 @@ export default function AboutPage() {
             <dd className="mt-1 font-semibold text-white">Online Learning Platform / Practical Skills Education</dd>
           </div>
           <div>
+            <dt className="text-slate-400">Founder</dt>
+            <dd className="mt-1 font-semibold text-white">
+              <a href="#founder" className="text-cyan-300 underline decoration-cyan-400/40 underline-offset-4 hover:text-cyan-200">
+                {SEO_FOUNDER_NAME}
+              </a>{' '}
+              <span className="font-normal text-slate-400">(created at age 11)</span>
+            </dd>
+          </div>
+          <div>
             <dt className="text-slate-400">Short Name</dt>
             <dd className="mt-1 font-semibold text-white">PRATIBHA (प्रतिभा)</dd>
           </div>
@@ -131,6 +142,35 @@ export default function AboutPage() {
             </dd>
           </div>
         </dl>
+      </section>
+
+      {/* Meet the Founder */}
+      <section
+        id="founder"
+        aria-labelledby="founder-heading"
+        className="rounded-2xl border border-violet-400/25 bg-[#0B1024]/95 p-6 sm:p-8"
+      >
+        <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">
+          Meet the Founder
+        </p>
+        <h2 id="founder-heading" className="mt-1.5 font-display text-xl font-bold text-white">
+          {SEO_FOUNDER_NAME}
+        </h2>
+        <p className="mt-3 text-sm leading-relaxed text-slate-300">
+          {SEO_FOUNDER_DESCRIPTION}
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-slate-300">
+          When {SEO_FOUNDER_NAME} was <strong>11 years old</strong>, he started building{' '}
+          {SEO_SITE_NAME} as a structured online learning space where students and beginners could
+          move beyond passive tutorials—practicing useful digital skills step by step, exploring
+          artificial intelligence responsibly, understanding website development, creating real
+          projects, and learning how beginner-friendly earning roadmaps work.
+        </p>
+        <p className="mt-3 text-xs leading-relaxed text-slate-400">
+          Note: 11 years old refers to the founder&apos;s age when {SEO_SITE_NAME} was created. For
+          privacy and safety, personal details such as date of birth, home address, school, and
+          personal phone number are not published.
+        </p>
       </section>
 
       {/* What Learners Explore */}

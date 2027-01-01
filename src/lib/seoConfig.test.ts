@@ -4,9 +4,11 @@ import { SEEDED_BLOG_ARTICLES } from '../data/blogArticles.ts';
 import {
   DEFAULT_PRODUCTION_SITE_URL,
   FEATURED_PUBLIC_SEO_LINKS,
+  SEO_FOUNDER_NAME,
   SEO_HOMEPAGE_DESCRIPTION,
   SEO_HOMEPAGE_TITLE,
   SEO_ORGANIZATION_DESCRIPTION,
+  SEO_PUBLIC_ROBOTS,
   SEO_SITE_NAME,
   auditSeoEntries,
   buildCanonicalUrl,
@@ -46,11 +48,13 @@ test('homepage and about JSON-LD @graph link Organization, WebSite, and WebPage 
   const graph = parsed['@graph'] as Array<Record<string, unknown>>;
 
   const org = graph.find((node) => node['@type'] === 'Organization');
+  const founder = graph.find((node) => node['@type'] === 'Person');
   const site = graph.find((node) => node['@type'] === 'WebSite');
   const page = graph.find((node) => node['@type'] === 'WebPage');
   const app = graph.find((node) => node['@type'] === 'WebApplication');
 
   const orgId = `${DEFAULT_PRODUCTION_SITE_URL}/#organization`;
+  const founderId = `${DEFAULT_PRODUCTION_SITE_URL}/#founder`;
   const siteId = `${DEFAULT_PRODUCTION_SITE_URL}/#website`;
   const pageId = `${DEFAULT_PRODUCTION_SITE_URL}/#webpage`;
 
@@ -59,9 +63,19 @@ test('homepage and about JSON-LD @graph link Organization, WebSite, and WebPage 
   assert.equal(org?.alternateName, 'PRATIBHA');
   assert.equal(org?.url, `${DEFAULT_PRODUCTION_SITE_URL}/`);
   assert.equal(org?.description, SEO_ORGANIZATION_DESCRIPTION);
+  assert.deepEqual(org?.founder, { '@id': founderId });
   assert.equal(org?.logo, undefined);
   assert.equal(org?.sameAs, undefined);
   assert.equal(org?.aggregateRating, undefined);
+
+  assert.equal(founder?.['@id'], founderId);
+  assert.equal(founder?.name, SEO_FOUNDER_NAME);
+  assert.deepEqual(founder?.worksFor, { '@id': orgId });
+  assert.equal(founder?.birthDate, undefined);
+  assert.equal(founder?.address, undefined);
+  assert.equal(founder?.telephone, undefined);
+  assert.equal(founder?.alumniOf, undefined);
+  assert.equal(founder?.sameAs, undefined);
 
   assert.equal(site?.['@id'], siteId);
   assert.equal(site?.name, SEO_SITE_NAME);
@@ -85,6 +99,7 @@ test('homepage and about JSON-LD @graph link Organization, WebSite, and WebPage 
   assert.ok(aboutPage);
   assert.deepEqual(aboutPage?.mainEntity, { '@id': orgId });
   assert.deepEqual(aboutPage?.isPartOf, { '@id': siteId });
+  assert.ok(aboutGraph.some((node) => node['@type'] === 'Person' && node['@id'] === founderId));
 });
 
 test('sitemap.xml includes public pages including /about and strictly excludes private routes', () => {
@@ -103,8 +118,9 @@ test('sitemap.xml includes public pages including /about and strictly excludes p
   assert.ok(!xml.includes(`<loc>${DEFAULT_PRODUCTION_SITE_URL}/api/`));
 });
 
-test('robots.txt allows Google verification file and disallows private dashboards & auth', () => {
+test('robots.txt allows Google verification file and assets while disallowing private dashboards & auth', () => {
   const txt = buildRobotsTxt(DEFAULT_PRODUCTION_SITE_URL);
+  assert.ok(txt.includes('Allow: /assets/'));
   assert.ok(txt.includes('Allow: /google027e8b96e0f5c4d5.html'));
   assert.ok(txt.includes('Disallow: /owner'));
   assert.ok(txt.includes('Disallow: /account'));
@@ -155,6 +171,8 @@ test('injectSeoMetaIntoHtml updates title, canonical, og tags, robots, and JSON-
     SEEDED_BLOG_ARTICLES,
   );
   assert.ok(homeHtml.includes('Online Learning Platform'));
+  assert.ok(homeHtml.includes('Raghav Paliwal'));
+  assert.ok(homeHtml.includes(`<meta name="robots" content="${SEO_PUBLIC_ROBOTS}" />`));
   assert.ok(homeHtml.includes('href="/about"'));
   assert.ok(homeHtml.includes('href="/skill-library/canva-poster-design"'));
   assert.ok(homeHtml.includes('href="/earning-roadmap/website-design-fundamentals"'));
@@ -167,7 +185,7 @@ test('injectSeoMetaIntoHtml updates title, canonical, og tags, robots, and JSON-
   );
   assert.ok(skillHtml.includes(`<link rel="canonical" href="${DEFAULT_PRODUCTION_SITE_URL}/skill-library/canva-poster-design" />`));
   assert.ok(skillHtml.includes('"@type":"Course"'));
-  assert.ok(skillHtml.includes('<meta name="robots" content="index, follow" />'));
+  assert.ok(skillHtml.includes(`<meta name="robots" content="${SEO_PUBLIC_ROBOTS}" />`));
 
   const ownerHtml = injectSeoMetaIntoHtml(
     sampleHtml,

@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Allow: /assets/
 Allow: /google027e8b96e0f5c4d5.html
 Disallow: /owner
 Disallow: /account

@@ -625,9 +625,12 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-300">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300">
             <Link to="/about" className="underline decoration-white/20 underline-offset-4 hover:text-cyan-300">
               About PRATIBHA BY PALIWAL
+            </Link>
+            <Link to="/about#founder" className="underline decoration-white/20 underline-offset-4 hover:text-cyan-300">
+              Founder: Raghav Paliwal (created at age 11)
             </Link>
             <Link to="/investment-academy" className="underline decoration-white/20 underline-offset-4 hover:text-cyan-300">
               Personal Finance Literacy Basics
