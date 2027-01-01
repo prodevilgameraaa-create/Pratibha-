@@ -6,9 +6,11 @@ export const SEO_SITE_NAME = 'PRATIBHA BY PALIWAL';
 export const SEO_SITE_ALT_NAME = 'PRATIBHA';
 export const SEO_HOMEPAGE_TITLE = 'PRATIBHA BY PALIWAL – Learn Skills & Build Your Future';
 export const SEO_HOMEPAGE_DESCRIPTION =
-  'PRATIBHA BY PALIWAL is an online learning platform helping beginners learn practical skills, explore AI tools, website development, and real projects.';
+  'PRATIBHA BY PALIWAL is an online learning and practical-skills platform created by Raghav Paliwal at age 11 for beginners learning AI and web projects.';
+export const SEO_HOMEPAGE_INTRO =
+  'PRATIBHA BY PALIWAL is an online learning and practical-skills platform created by Raghav Paliwal at age 11. It helps students and beginners explore practical skills, AI tools, website development, project building, and beginner-friendly earning education.';
 export const SEO_ORGANIZATION_DESCRIPTION =
-  'An online learning platform and practical skills education website helping students and beginners learn practical skills, explore AI tools, understand website development, build projects, and discover beginner-friendly earning opportunities.';
+  'An online learning and practical-skills platform helping students and beginners learn practical skills, explore AI tools, understand website development, build projects, and discover beginner-friendly earning opportunities.';
 export const SEO_FOUNDER_NAME = 'Raghav Paliwal';
 export const SEO_FOUNDER_DESCRIPTION =
   'Young student and aspiring entrepreneur who created PRATIBHA BY PALIWAL at age 11 to help students and beginners develop practical skills, explore artificial intelligence, learn website development, build projects, and discover beginner-friendly earning opportunities.';
@@ -213,9 +215,9 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/blog',
-    title: 'PRATIBHA Blog — Digital Skills & AI Learning Guides',
+    title: 'PRATIBHA BY PALIWAL Blog — Digital Skills & AI Guides',
     description:
-      'Read practical guides on learning digital skills, using AI responsibly, building proof-backed portfolios, and navigating safe beginner projects in India.',
+      'Read practical guides from PRATIBHA BY PALIWAL on digital skills, using AI responsibly, building proof-backed portfolios, and safe beginner projects in India.',
     kind: 'blog-index',
     indexable: true,
     priority: 0.85,
@@ -288,9 +290,9 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/pro',
-    title: 'PRATIBHA PRO Plans — Monthly & Annual Access',
+    title: 'PRATIBHA BY PALIWAL PRO Plans — Monthly & Annual',
     description:
-      'Compare Free and PRATIBHA PRO plans. Unlock advanced skill paths, AI software builder masterclass, AI proof reviews, and guided project tools.',
+      'Compare Free and PRATIBHA PRO plans on PRATIBHA BY PALIWAL. Unlock advanced skill paths, AI software builder masterclass, and guided project tools.',
     kind: 'info',
     indexable: true,
     priority: 0.8,
@@ -303,9 +305,9 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/school-pilot',
-    title: 'School & Institution Pilot Program | PRATIBHA',
+    title: 'School Pilot Program | PRATIBHA BY PALIWAL',
     description:
-      'Bring structured practical digital skill labs and guided portfolio missions to students at your school or college with the PRATIBHA pilot program.',
+      'Bring structured practical digital skill labs and guided portfolio missions to students at your school or college with the PRATIBHA BY PALIWAL pilot program.',
     kind: 'info',
     indexable: true,
     priority: 0.7,
@@ -318,9 +320,9 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/contact',
-    title: 'Contact PRATIBHA Team — Support & Enquiries',
+    title: 'Contact PRATIBHA BY PALIWAL — Support & Enquiries',
     description:
-      'Reach the PRATIBHA Team for platform support, school pilot enquiries, account help, or general feedback via our official business contact email.',
+      'Reach the PRATIBHA BY PALIWAL team for platform support, school pilot enquiries, account help, or general feedback via our official business email.',
     kind: 'info',
     indexable: true,
     priority: 0.6,
@@ -333,9 +335,9 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/privacy',
-    title: 'Privacy Policy — How PRATIBHA Protects Your Data',
+    title: 'Privacy Policy | PRATIBHA BY PALIWAL',
     description:
-      'Read how PRATIBHA collects, uses, secures, and manages student accounts, learning progress, and platform data along with official privacy contact details.',
+      'Read how PRATIBHA BY PALIWAL collects, uses, secures, and manages student accounts, learning progress, and platform data with official privacy contact details.',
     kind: 'legal',
     indexable: true,
     priority: 0.3,
@@ -344,9 +346,9 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/terms',
-    title: 'Terms & Conditions — Platform Usage | PRATIBHA',
+    title: 'Terms & Conditions | PRATIBHA BY PALIWAL',
     description:
-      'Review the Terms and Conditions governing PRATIBHA accounts, learning content, subscriptions, student safety guidelines, and acceptable platform use.',
+      'Review the Terms and Conditions governing PRATIBHA BY PALIWAL accounts, learning content, subscriptions, student safety guidelines, and acceptable use.',
     kind: 'legal',
     indexable: true,
     priority: 0.3,
@@ -355,9 +357,9 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/refund',
-    title: 'Refund & Cancellation Policy | PRATIBHA PRO',
+    title: 'Refund & Cancellation Policy | PRATIBHA BY PALIWAL',
     description:
-      'Understand PRATIBHA PRO monthly and annual subscription billing, cancellation terms, payment verification timelines, and refund request procedures.',
+      'Understand PRATIBHA BY PALIWAL PRO monthly and annual subscription billing, cancellation terms, payment verification timelines, and refund procedures.',
     kind: 'legal',
     indexable: true,
     priority: 0.3,
@@ -891,7 +893,7 @@ export function buildServerRootFallbackHtml(
 
   const introParagraph =
     meta.kind === 'home' || meta.kind === 'about'
-      ? SEO_ORGANIZATION_DESCRIPTION
+      ? SEO_HOMEPAGE_INTRO
       : meta.description;
 
   const coreLinks = [

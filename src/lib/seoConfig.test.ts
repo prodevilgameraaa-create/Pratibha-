@@ -6,6 +6,7 @@ import {
   FEATURED_PUBLIC_SEO_LINKS,
   SEO_FOUNDER_NAME,
   SEO_HOMEPAGE_DESCRIPTION,
+  SEO_HOMEPAGE_INTRO,
   SEO_HOMEPAGE_TITLE,
   SEO_ORGANIZATION_DESCRIPTION,
   SEO_PUBLIC_ROBOTS,
@@ -41,15 +42,19 @@ test('homepage and about JSON-LD @graph link Organization, WebSite, and WebPage 
   assert.equal(home.title, SEO_HOMEPAGE_TITLE);
   assert.equal(home.description, SEO_HOMEPAGE_DESCRIPTION);
   assert.ok(home.description.includes('PRATIBHA BY PALIWAL'));
+  assert.ok(home.description.includes('Raghav Paliwal'));
   assert.ok(home.description.length >= 120 && home.description.length <= 160);
 
   const parsed = JSON.parse(serializeJsonLdGraph(buildJsonLdGraphForMeta(DEFAULT_PRODUCTION_SITE_URL, home)));
   assert.equal(parsed['@context'], 'https://schema.org');
   const graph = parsed['@graph'] as Array<Record<string, unknown>>;
 
+  const webSites = graph.filter((node) => node['@type'] === 'WebSite');
+  assert.equal(webSites.length, 1, 'Expected exactly one WebSite entity on homepage');
+
   const org = graph.find((node) => node['@type'] === 'Organization');
   const founder = graph.find((node) => node['@type'] === 'Person');
-  const site = graph.find((node) => node['@type'] === 'WebSite');
+  const site = webSites[0];
   const page = graph.find((node) => node['@type'] === 'WebPage');
   const app = graph.find((node) => node['@type'] === 'WebApplication');
 
@@ -62,6 +67,10 @@ test('homepage and about JSON-LD @graph link Organization, WebSite, and WebPage 
   assert.equal(org?.name, SEO_SITE_NAME);
   assert.equal(org?.alternateName, 'PRATIBHA');
   assert.equal(org?.url, `${DEFAULT_PRODUCTION_SITE_URL}/`);
+  assert.equal(
+    org?.description,
+    'An online learning and practical-skills platform helping students and beginners learn practical skills, explore AI tools, understand website development, build projects, and discover beginner-friendly earning opportunities.',
+  );
   assert.equal(org?.description, SEO_ORGANIZATION_DESCRIPTION);
   assert.deepEqual(org?.founder, { '@id': founderId });
   assert.equal(org?.logo, undefined);
@@ -170,9 +179,11 @@ test('injectSeoMetaIntoHtml updates title, canonical, og tags, robots, and JSON-
     null,
     SEEDED_BLOG_ARTICLES,
   );
-  assert.ok(homeHtml.includes('Online Learning Platform'));
+  assert.ok(homeHtml.includes(SEO_HOMEPAGE_INTRO));
   assert.ok(homeHtml.includes('Raghav Paliwal'));
   assert.ok(homeHtml.includes(`<meta name="robots" content="${SEO_PUBLIC_ROBOTS}" />`));
+  assert.ok(!homeHtml.includes('noindex'));
+  assert.ok(!homeHtml.includes('nosnippet'));
   assert.ok(homeHtml.includes('href="/about"'));
   assert.ok(homeHtml.includes('href="/skill-library/canva-poster-design"'));
   assert.ok(homeHtml.includes('href="/earning-roadmap/website-design-fundamentals"'));

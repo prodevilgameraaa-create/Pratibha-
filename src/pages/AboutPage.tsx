@@ -22,7 +22,7 @@ import {
   FEATURED_PUBLIC_SEO_LINKS,
   SEO_FOUNDER_DESCRIPTION,
   SEO_FOUNDER_NAME,
-  SEO_ORGANIZATION_DESCRIPTION,
+  SEO_HOMEPAGE_INTRO,
   SEO_SITE_NAME,
 } from '../lib/seoConfig.ts';
 import { SEEDED_BLOG_ARTICLES } from '../data/blogArticles.ts';
@@ -83,14 +83,15 @@ export default function AboutPage() {
     <BusinessContactPageLayout
       eyebrow="Official Brand Overview"
       title={`About ${SEO_SITE_NAME}`}
-      subtitle={SEO_ORGANIZATION_DESCRIPTION}
+      subtitle={SEO_HOMEPAGE_INTRO}
     >
       {/* Official Identity Summary */}
       <section className="rounded-2xl border border-cyan-500/25 bg-[#0B1024]/95 p-6 sm:p-8">
         <h2 className="font-display text-xl font-bold text-white">Official Brand Identity</h2>
         <p className="mt-3 text-sm leading-relaxed text-slate-300">
           <strong>{SEO_SITE_NAME}</strong> (also referred to as <strong>PRATIBHA</strong>) is an
-          educational and practical skills platform helping students and beginners learn useful
+          online learning and practical-skills platform—not the name of an individual—created by{' '}
+          <strong>{SEO_FOUNDER_NAME}</strong> at age 11 to help students and beginners learn useful
           digital skills, explore realistic earning opportunities, and build real-world projects.
         </p>
 

@@ -6,6 +6,11 @@ import { SEEDED_BLOG_ARTICLES } from '../data/blogArticles.ts';
 import { BUILTIN_SKILL_LIBRARY } from '../data/skillLibrary/index.ts';
 import { resolveSeoMetaForPath } from '../lib/seoConfig.ts';
 import {
+  OFFICIAL_BUSINESS_EMAIL,
+  OFFICIAL_BUSINESS_MAILTO,
+  OFFICIAL_BUSINESS_NAME,
+} from '../lib/businessContact.ts';
+import {
   fetchPublishedBlogArticleBySlug,
   fetchPublishedBlogArticles,
   type SeoArticleRecord,
@@ -297,6 +302,25 @@ export default function BlogArticlePage() {
           </section>
         )}
       </main>
+
+      <footer className="border-t border-white/10 bg-[#050816]/90 py-8 text-xs text-slate-400">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
+          <span>
+            <strong className="font-semibold text-slate-200">PRATIBHA BY PALIWAL</strong> ·{' '}
+            {OFFICIAL_BUSINESS_NAME} ·{' '}
+            <a href={OFFICIAL_BUSINESS_MAILTO} className="text-cyan-300 underline hover:text-cyan-200">
+              {OFFICIAL_BUSINESS_EMAIL}
+            </a>
+          </span>
+          <div className="flex flex-wrap gap-4">
+            <Link to="/about" className="hover:text-white">About</Link>
+            <Link to="/contact" className="hover:text-white">Contact</Link>
+            <Link to="/privacy" className="hover:text-white">Privacy</Link>
+            <Link to="/terms" className="hover:text-white">Terms</Link>
+            <Link to="/refund" className="hover:text-white">Refund Policy</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

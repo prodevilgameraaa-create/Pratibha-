@@ -111,7 +111,7 @@ export default function BlogPage() {
             <span>Educational Guides</span>
           </div>
           <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
-            PRATIBHA Learning Blog
+            PRATIBHA BY PALIWAL Learning Blog
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
             Practical, beginner-friendly guides on learning digital skills, using AI feedback

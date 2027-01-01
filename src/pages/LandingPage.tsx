@@ -16,7 +16,7 @@ import {
   OFFICIAL_BUSINESS_NAME,
 } from '../lib/businessContact.ts';
 import { shouldShowCinematicIntro } from '../lib/visualStateRules.ts';
-import { FEATURED_PUBLIC_SEO_LINKS } from '../lib/seoConfig.ts';
+import { FEATURED_PUBLIC_SEO_LINKS, SEO_HOMEPAGE_INTRO } from '../lib/seoConfig.ts';
 import { SEEDED_BLOG_ARTICLES } from '../data/blogArticles.ts';
 
 const HeroEarthScene = lazy(() => import('../components/three/HeroEarthScene.tsx'));
@@ -142,9 +142,7 @@ export default function LandingPage() {
               </span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              An online learning platform helping students and beginners learn practical skills,
-              explore AI tools, understand website development, build real projects, and discover
-              beginner-friendly earning opportunities.
+              {SEO_HOMEPAGE_INTRO}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
