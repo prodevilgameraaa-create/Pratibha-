@@ -43,6 +43,7 @@ import {
   getEffectiveSeoSiteOrigin,
   renderSeoHtmlForRoute,
 } from './server/services/seoService.ts';
+import { isPrivateNoindexPath } from './src/lib/seoConfig.ts';
 import {
   getServerIntegrationReadiness,
   validateProductionBootConfig,
@@ -197,11 +198,14 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { index: false }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api')) {
         next();
         return;
+      }
+      if (isPrivateNoindexPath(req.path)) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       }
       const indexFile = path.join(distPath, 'index.html');
       if (fs.existsSync(indexFile)) {

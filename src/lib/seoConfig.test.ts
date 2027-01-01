@@ -3,8 +3,10 @@ import test from 'node:test';
 import { SEEDED_BLOG_ARTICLES } from '../data/blogArticles.ts';
 import {
   DEFAULT_PRODUCTION_SITE_URL,
+  FEATURED_PUBLIC_SEO_LINKS,
   SEO_HOMEPAGE_DESCRIPTION,
   SEO_HOMEPAGE_TITLE,
+  SEO_ORGANIZATION_DESCRIPTION,
   SEO_SITE_NAME,
   auditSeoEntries,
   buildCanonicalUrl,
@@ -16,11 +18,12 @@ import {
   injectSeoMetaIntoHtml,
   isPrivateNoindexPath,
   resolveSeoMetaForPath,
+  serializeJsonLdGraph,
 } from './seoConfig.ts';
 
 test('all public catalog URLs have unique non-empty titles, descriptions, and zero broken blog links', () => {
   const pages = getAllCatalogPublicSeoPages(SEEDED_BLOG_ARTICLES);
-  assert.ok(pages.length >= 190, `Expected at least 190 public URLs, got ${pages.length}`);
+  assert.ok(pages.length >= 200, `Expected at least 200 public URLs including /about, got ${pages.length}`);
 
   const audit = auditSeoEntries({ pages, articles: SEEDED_BLOG_ARTICLES });
   assert.equal(audit.missingTitles, 0);
@@ -30,7 +33,7 @@ test('all public catalog URLs have unique non-empty titles, descriptions, and ze
   assert.equal(audit.brokenInternalLinks, 0);
 });
 
-test('homepage metadata and structured data use exact PRATIBHA BY PALIWAL branding', () => {
+test('homepage and about JSON-LD @graph link Organization, WebSite, and WebPage via @id without invented data', () => {
   const home = resolveSeoMetaForPath('/');
   assert.equal(home.title, 'PRATIBHA BY PALIWAL – Learn Skills & Build Your Future');
   assert.equal(home.title, SEO_HOMEPAGE_TITLE);
@@ -38,24 +41,58 @@ test('homepage metadata and structured data use exact PRATIBHA BY PALIWAL brandi
   assert.ok(home.description.includes('PRATIBHA BY PALIWAL'));
   assert.ok(home.description.length >= 120 && home.description.length <= 160);
 
-  const graph = buildJsonLdGraphForMeta(DEFAULT_PRODUCTION_SITE_URL, home);
+  const parsed = JSON.parse(serializeJsonLdGraph(buildJsonLdGraphForMeta(DEFAULT_PRODUCTION_SITE_URL, home)));
+  assert.equal(parsed['@context'], 'https://schema.org');
+  const graph = parsed['@graph'] as Array<Record<string, unknown>>;
+
   const org = graph.find((node) => node['@type'] === 'Organization');
   const site = graph.find((node) => node['@type'] === 'WebSite');
+  const page = graph.find((node) => node['@type'] === 'WebPage');
   const app = graph.find((node) => node['@type'] === 'WebApplication');
 
+  const orgId = `${DEFAULT_PRODUCTION_SITE_URL}/#organization`;
+  const siteId = `${DEFAULT_PRODUCTION_SITE_URL}/#website`;
+  const pageId = `${DEFAULT_PRODUCTION_SITE_URL}/#webpage`;
+
+  assert.equal(org?.['@id'], orgId);
   assert.equal(org?.name, SEO_SITE_NAME);
+  assert.equal(org?.alternateName, 'PRATIBHA');
   assert.equal(org?.url, `${DEFAULT_PRODUCTION_SITE_URL}/`);
+  assert.equal(org?.description, SEO_ORGANIZATION_DESCRIPTION);
+  assert.equal(org?.logo, undefined);
+  assert.equal(org?.sameAs, undefined);
+  assert.equal(org?.aggregateRating, undefined);
+
+  assert.equal(site?.['@id'], siteId);
   assert.equal(site?.name, SEO_SITE_NAME);
+  assert.equal(site?.alternateName, 'PRATIBHA');
   assert.equal(site?.url, `${DEFAULT_PRODUCTION_SITE_URL}/`);
+  assert.deepEqual(site?.publisher, { '@id': orgId });
+
+  assert.equal(page?.['@id'], pageId);
+  assert.equal(page?.url, `${DEFAULT_PRODUCTION_SITE_URL}/`);
+  assert.deepEqual(page?.isPartOf, { '@id': siteId });
+  assert.deepEqual(page?.about, { '@id': orgId });
+  assert.deepEqual(page?.publisher, { '@id': orgId });
+
   assert.equal(app?.name, SEO_SITE_NAME);
-  assert.equal(app?.url, `${DEFAULT_PRODUCTION_SITE_URL}/`);
+  assert.deepEqual(app?.provider, { '@id': orgId });
+
+  const aboutMeta = resolveSeoMetaForPath('/about');
+  const aboutParsed = JSON.parse(serializeJsonLdGraph(buildJsonLdGraphForMeta(DEFAULT_PRODUCTION_SITE_URL, aboutMeta)));
+  const aboutGraph = aboutParsed['@graph'] as Array<Record<string, unknown>>;
+  const aboutPage = aboutGraph.find((node) => node['@type'] === 'AboutPage');
+  assert.ok(aboutPage);
+  assert.deepEqual(aboutPage?.mainEntity, { '@id': orgId });
+  assert.deepEqual(aboutPage?.isPartOf, { '@id': siteId });
 });
 
-test('sitemap.xml includes public pages and strictly excludes private routes', () => {
+test('sitemap.xml includes public pages including /about and strictly excludes private routes', () => {
   const pages = getAllCatalogPublicSeoPages(SEEDED_BLOG_ARTICLES);
   const xml = buildSitemapXml(DEFAULT_PRODUCTION_SITE_URL, pages, '2026-12-31T00:00:00.000Z');
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(xml.includes(`<loc>${DEFAULT_PRODUCTION_SITE_URL}/</loc>`));
+  assert.ok(xml.includes(`<loc>${DEFAULT_PRODUCTION_SITE_URL}/about</loc>`));
   assert.ok(xml.includes(`<loc>${DEFAULT_PRODUCTION_SITE_URL}/skill-library/canva-poster-design</loc>`));
   assert.ok(xml.includes(`<loc>${DEFAULT_PRODUCTION_SITE_URL}/blog/practical-digital-skills-for-beginners-india</loc>`));
   assert.ok(!xml.includes(`<loc>${DEFAULT_PRODUCTION_SITE_URL}/owner`));
@@ -107,8 +144,21 @@ test('injectSeoMetaIntoHtml updates title, canonical, og tags, robots, and JSON-
     '<meta name="twitter:title" content="Old">',
     '<meta name="twitter:description" content="Old desc">',
     '<script id="pratibha-jsonld" type="application/ld+json">{}</script>',
-    '</head><body></body></html>',
+    '</head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>',
   ].join('');
+
+  const homeHtml = injectSeoMetaIntoHtml(
+    sampleHtml,
+    DEFAULT_PRODUCTION_SITE_URL,
+    resolveSeoMetaForPath('/'),
+    null,
+    SEEDED_BLOG_ARTICLES,
+  );
+  assert.ok(homeHtml.includes('Online Learning Platform'));
+  assert.ok(homeHtml.includes('href="/about"'));
+  assert.ok(homeHtml.includes('href="/skill-library/canva-poster-design"'));
+  assert.ok(homeHtml.includes('href="/earning-roadmap/website-design-fundamentals"'));
+  assert.ok(homeHtml.includes('href="/blog/practical-digital-skills-for-beginners-india"'));
 
   const skillHtml = injectSeoMetaIntoHtml(
     sampleHtml,
@@ -125,4 +175,14 @@ test('injectSeoMetaIntoHtml updates title, canonical, og tags, robots, and JSON-
     resolveSeoMetaForPath('/owner'),
   );
   assert.ok(ownerHtml.includes('<meta name="robots" content="noindex, nofollow" />'));
+  assert.ok(ownerHtml.includes('excluded from search indexing'));
+  assert.ok(!ownerHtml.includes('href="/skill-library/canva-poster-design"'));
+});
+
+test('all featured public SEO links exist in the generated catalog', () => {
+  const pages = getAllCatalogPublicSeoPages(SEEDED_BLOG_ARTICLES);
+  const validPaths = new Set(pages.map((p) => p.path));
+  for (const item of [...FEATURED_PUBLIC_SEO_LINKS.skills, ...FEATURED_PUBLIC_SEO_LINKS.roadmaps]) {
+    assert.ok(validPaths.has(item.path), `Missing catalog path: ${item.path}`);
+  }
 });

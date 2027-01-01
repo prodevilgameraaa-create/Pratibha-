@@ -11,6 +11,7 @@ import { VisitorTracker } from './hooks/useVisitorTracker.tsx';
 import LandingPage from './pages/LandingPage.tsx';
 
 // Lazy-loaded routes keep initial landing bundle small for faster LCP & INP
+const AboutPage = lazy(() => import('./pages/AboutPage.tsx'));
 const AccountPage = lazy(() => import('./pages/AccountPage.tsx'));
 const BlogPage = lazy(() => import('./pages/BlogPage.tsx'));
 const BlogArticlePage = lazy(() => import('./pages/BlogArticlePage.tsx'));
@@ -66,6 +67,7 @@ export default function App() {
                   <Suspense fallback={<RouteLoader label="Loading PRATIBHA..." />}>
                     <Routes>
                       <Route path="/" element={<LandingPage />} />
+                      <Route path="/about" element={<AboutPage />} />
                       <Route path="/onboarding" element={<OnboardingPage />} />
                       <Route path="/dashboard" element={<DashboardPage />} />
                       <Route path="/missions" element={<MissionsPage />} />

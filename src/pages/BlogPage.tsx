@@ -235,12 +235,14 @@ export default function BlogPage() {
       <footer className="border-t border-white/10 bg-[#050816]/90 py-8 text-xs text-slate-400">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
           <span>
+            <strong className="font-semibold text-slate-200">PRATIBHA BY PALIWAL</strong> ·{' '}
             {OFFICIAL_BUSINESS_NAME} ·{' '}
             <a href={OFFICIAL_BUSINESS_MAILTO} className="text-cyan-300 hover:text-cyan-200 underline">
               {OFFICIAL_BUSINESS_EMAIL}
             </a>
           </span>
           <div className="flex flex-wrap gap-4">
+            <Link to="/about" className="hover:text-white">About</Link>
             <Link to="/contact" className="hover:text-white">Contact</Link>
             <Link to="/privacy" className="hover:text-white">Privacy</Link>
             <Link to="/terms" className="hover:text-white">Terms</Link>

@@ -16,6 +16,8 @@ import {
   OFFICIAL_BUSINESS_NAME,
 } from '../lib/businessContact.ts';
 import { shouldShowCinematicIntro } from '../lib/visualStateRules.ts';
+import { FEATURED_PUBLIC_SEO_LINKS } from '../lib/seoConfig.ts';
+import { SEEDED_BLOG_ARTICLES } from '../data/blogArticles.ts';
 
 const HeroEarthScene = lazy(() => import('../components/three/HeroEarthScene.tsx'));
 
@@ -131,16 +133,18 @@ export default function LandingPage() {
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <p className="text-sm font-semibold tracking-wide text-cyan-300">
-              PRATIBHA BY PALIWAL · प्रतिभा · YOUR TALENT. YOUR UNIVERSE.
+              प्रतिभा · YOUR TALENT. YOUR UNIVERSE.
             </p>
-            <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08] [text-wrap:balance]">
-              YOUR POTENTIAL HAS{' '}
-              <span className="pratibha-chrome-text">NO LIMITS.</span>
+            <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.2rem] lg:leading-[1.08] [text-wrap:balance]">
+              <span className="pratibha-chrome-text">PRATIBHA BY PALIWAL</span>
+              <span className="mt-2 block text-2xl font-bold text-white sm:text-3xl lg:text-[2.1rem] lg:leading-[1.18]">
+                Learn Skills &amp; Build Your Future
+              </span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              Learn skills and build your future with PRATIBHA BY PALIWAL. Don&apos;t just watch
-              tutorials — build real projects you can showcase through 14 practical missions, honest
-              Gemini AI critique, and verified proof of work.
+              An online learning platform helping students and beginners learn practical skills,
+              explore AI tools, understand website development, build real projects, and discover
+              beginner-friendly earning opportunities.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -582,7 +586,49 @@ export default function LandingPage() {
             ))}
           </div>
 
+          <div className="mt-8 grid gap-6 border-t border-white/10 pt-6 text-xs sm:grid-cols-3">
+            <div>
+              <p className="font-semibold text-cyan-300">Featured Skill Paths</p>
+              <ul className="mt-2.5 space-y-1.5 text-slate-400">
+                {FEATURED_PUBLIC_SEO_LINKS.skills.map((item) => (
+                  <li key={item.path}>
+                    <Link to={item.path} className="transition-colors hover:text-cyan-200 hover:underline">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="font-semibold text-cyan-300">Beginner Earning Roadmaps</p>
+              <ul className="mt-2.5 space-y-1.5 text-slate-400">
+                {FEATURED_PUBLIC_SEO_LINKS.roadmaps.map((item) => (
+                  <li key={item.path}>
+                    <Link to={item.path} className="transition-colors hover:text-cyan-200 hover:underline">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="font-semibold text-cyan-300">Published Learning Guides</p>
+              <ul className="mt-2.5 space-y-1.5 text-slate-400">
+                {SEEDED_BLOG_ARTICLES.map((article) => (
+                  <li key={article.slug}>
+                    <Link to={`/blog/${article.slug}`} className="transition-colors hover:text-cyan-200 hover:underline">
+                      {article.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-300">
+            <Link to="/about" className="underline decoration-white/20 underline-offset-4 hover:text-cyan-300">
+              About PRATIBHA BY PALIWAL
+            </Link>
             <Link to="/investment-academy" className="underline decoration-white/20 underline-offset-4 hover:text-cyan-300">
               Personal Finance Literacy Basics
             </Link>
@@ -620,6 +666,9 @@ export default function LandingPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link to="/about" className="transition-colors hover:text-cyan-300 whitespace-nowrap">
+              About
+            </Link>
             <Link to="/skill-library" className="transition-colors hover:text-cyan-300 whitespace-nowrap">
               Skill Library
             </Link>

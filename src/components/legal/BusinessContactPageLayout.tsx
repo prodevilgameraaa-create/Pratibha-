@@ -41,6 +41,12 @@ export function BusinessContactPageLayout({
             className="hidden items-center gap-5 text-xs font-medium text-slate-300 md:flex"
             aria-label="Policy and support navigation"
           >
+            <Link
+              to="/about"
+              className="transition-colors hover:text-cyan-300 whitespace-nowrap"
+            >
+              About
+            </Link>
             {BUSINESS_POLICY_LINKS.map((item) => (
               <Link
                 key={item.to}
@@ -84,7 +90,9 @@ export function BusinessContactPageLayout({
       <footer className="relative z-10 border-t border-white/10 bg-[#050816]/85 py-8 text-xs text-slate-400">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-start">
-            <span className="font-semibold text-slate-200">{OFFICIAL_BUSINESS_NAME}</span>
+            <span className="font-semibold text-slate-200">PRATIBHA BY PALIWAL</span>
+            <span className="text-slate-600">·</span>
+            <span className="text-slate-300">{OFFICIAL_BUSINESS_NAME}</span>
             <a
               href={OFFICIAL_BUSINESS_MAILTO}
               className="inline-flex items-center gap-1.5 text-cyan-300 underline decoration-cyan-400/35 underline-offset-4 transition-colors hover:text-cyan-200"
@@ -94,6 +102,9 @@ export function BusinessContactPageLayout({
             </a>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link to="/about" className="transition-colors hover:text-cyan-300">
+              About
+            </Link>
             {BUSINESS_POLICY_LINKS.map((item) => (
               <Link
                 key={item.to}

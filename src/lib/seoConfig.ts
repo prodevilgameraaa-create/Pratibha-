@@ -6,11 +6,31 @@ export const SEO_SITE_NAME = 'PRATIBHA BY PALIWAL';
 export const SEO_SITE_ALT_NAME = 'PRATIBHA';
 export const SEO_HOMEPAGE_TITLE = 'PRATIBHA BY PALIWAL – Learn Skills & Build Your Future';
 export const SEO_HOMEPAGE_DESCRIPTION =
-  'Learn practical digital skills and build your future with PRATIBHA BY PALIWAL through guided missions, AI feedback, and proof-backed portfolios.';
+  'PRATIBHA BY PALIWAL is an online learning platform helping beginners learn practical skills, explore AI tools, website development, and real projects.';
+export const SEO_ORGANIZATION_DESCRIPTION =
+  'An online learning platform and practical skills education website helping students and beginners learn practical skills, explore AI tools, understand website development, build projects, and discover beginner-friendly earning opportunities.';
 export const SEO_VERIFICATION_FILE = 'google027e8b96e0f5c4d5.html';
+
+export const FEATURED_PUBLIC_SEO_LINKS = {
+  skills: [
+    { path: '/skill-library/canva-poster-design', label: 'Canva Poster Designing' },
+    { path: '/skill-library/content-writing', label: 'Content Writing' },
+    { path: '/skill-library/website-design-fundamentals', label: 'Website Design Fundamentals' },
+    { path: '/skill-library/no-code-website-building', label: 'No-Code Website Building' },
+    { path: '/skill-library/ai-assisted-research', label: 'AI-Assisted Research' },
+    { path: '/skill-library/video-editing', label: 'Video Editing Fundamentals' },
+  ],
+  roadmaps: [
+    { path: '/earning-roadmap/canva-poster-design', label: 'Canva Poster Design Earning Roadmap' },
+    { path: '/earning-roadmap/content-writing', label: 'Content Writing Earning Roadmap' },
+    { path: '/earning-roadmap/website-design-fundamentals', label: 'Website Design Earning Roadmap' },
+    { path: '/earning-roadmap/no-code-website-building', label: 'No-Code Website Building Roadmap' },
+  ],
+} as const;
 
 export type SeoPageKind =
   | 'home'
+  | 'about'
   | 'catalog'
   | 'course'
   | 'roadmap'
@@ -140,6 +160,21 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
     priority: 1.0,
     changefreq: 'weekly',
     ogType: 'website',
+  },
+  {
+    path: '/about',
+    title: 'About PRATIBHA BY PALIWAL – Online Learning Platform',
+    description:
+      'Learn about PRATIBHA BY PALIWAL, an online learning platform helping students and beginners build practical skills, explore AI tools, web design, and projects.',
+    kind: 'about',
+    indexable: true,
+    priority: 0.85,
+    changefreq: 'monthly',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'About PRATIBHA BY PALIWAL', path: '/about' },
+    ],
   },
   {
     path: '/skill-library',
@@ -577,14 +612,28 @@ export function buildRobotsTxt(origin: string): string {
   return lines.join('\n');
 }
 
-export function buildOrganizationJsonLd(origin: string): Record<string, unknown> {
+function getEntityIds(origin: string) {
   const base = normalizeSiteOrigin(origin);
+  const rootUrl = `${base}/`;
   return {
-    '@context': 'https://schema.org',
+    base,
+    rootUrl,
+    organizationId: `${base}/#organization`,
+    websiteId: `${base}/#website`,
+    webpageId: `${base}/#webpage`,
+    webappId: `${base}/#webapp`,
+  };
+}
+
+export function buildOrganizationJsonLd(origin: string): Record<string, unknown> {
+  const ids = getEntityIds(origin);
+  return {
     '@type': 'Organization',
+    '@id': ids.organizationId,
     name: SEO_SITE_NAME,
     alternateName: SEO_SITE_ALT_NAME,
-    url: `${base}/`,
+    url: ids.rootUrl,
+    description: SEO_ORGANIZATION_DESCRIPTION,
     email: 'prodevilgamer.aaa@gmail.com',
     contactPoint: {
       '@type': 'ContactPoint',
@@ -596,35 +645,53 @@ export function buildOrganizationJsonLd(origin: string): Record<string, unknown>
 }
 
 export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
-  const base = normalizeSiteOrigin(origin);
+  const ids = getEntityIds(origin);
   return {
-    '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': ids.websiteId,
     name: SEO_SITE_NAME,
     alternateName: SEO_SITE_ALT_NAME,
-    url: `${base}/`,
+    url: ids.rootUrl,
     inLanguage: 'en-IN',
-    description: SEO_HOMEPAGE_DESCRIPTION,
-    publisher: {
-      '@type': 'Organization',
-      name: SEO_SITE_NAME,
-      url: `${base}/`,
-    },
+    description: SEO_ORGANIZATION_DESCRIPTION,
+    publisher: { '@id': ids.organizationId },
+  };
+}
+
+export function buildWebPageJsonLd(
+  origin: string,
+  meta: SeoPageMeta,
+  pageType: 'WebPage' | 'AboutPage' = 'WebPage',
+): Record<string, unknown> {
+  const ids = getEntityIds(origin);
+  const canonicalUrl = buildCanonicalUrl(meta.path, ids.base);
+  return {
+    '@type': pageType,
+    '@id': meta.path === '/' ? ids.webpageId : `${canonicalUrl}#webpage`,
+    url: canonicalUrl,
+    name: meta.title,
+    description: meta.description,
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': ids.websiteId },
+    about: { '@id': ids.organizationId },
+    publisher: { '@id': ids.organizationId },
+    ...(pageType === 'AboutPage' ? { mainEntity: { '@id': ids.organizationId } } : {}),
   };
 }
 
 export function buildWebAppJsonLd(origin: string): Record<string, unknown> {
-  const base = normalizeSiteOrigin(origin);
+  const ids = getEntityIds(origin);
   return {
-    '@context': 'https://schema.org',
     '@type': 'WebApplication',
+    '@id': ids.webappId,
     name: SEO_SITE_NAME,
     alternateName: SEO_SITE_ALT_NAME,
-    url: `${base}/`,
+    url: ids.rootUrl,
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'All',
     inLanguage: 'en-IN',
-    description: SEO_HOMEPAGE_DESCRIPTION,
+    description: SEO_ORGANIZATION_DESCRIPTION,
+    provider: { '@id': ids.organizationId },
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -640,7 +707,6 @@ export function buildBreadcrumbJsonLd(
 ): Record<string, unknown> {
   const base = normalizeSiteOrigin(origin);
   return {
-    '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, idx) => ({
       '@type': 'ListItem',
@@ -656,18 +722,18 @@ export function buildCourseJsonLd(
   meta: SeoPageMeta,
 ): Record<string, unknown> | null {
   if (!meta.courseMeta) return null;
-  const base = normalizeSiteOrigin(origin);
+  const ids = getEntityIds(origin);
   return {
-    '@context': 'https://schema.org',
     '@type': 'Course',
     name: meta.courseMeta.name,
     description: meta.courseMeta.description,
-    url: buildCanonicalUrl(meta.path, base),
+    url: buildCanonicalUrl(meta.path, ids.base),
     educationalLevel: meta.courseMeta.difficulty,
     provider: {
+      '@id': ids.organizationId,
       '@type': 'Organization',
       name: SEO_SITE_NAME,
-      url: `${base}/`,
+      url: ids.rootUrl,
     },
     offers: meta.courseMeta.isFree
       ? { '@type': 'Offer', price: '0', priceCurrency: 'INR', category: 'Free' }
@@ -679,10 +745,9 @@ export function buildArticleJsonLd(
   origin: string,
   article: SeoBlogArticleInput,
 ): Record<string, unknown> {
-  const base = normalizeSiteOrigin(origin);
-  const url = buildCanonicalUrl(`/blog/${article.slug}`, base);
+  const ids = getEntityIds(origin);
+  const url = buildCanonicalUrl(`/blog/${article.slug}`, ids.base);
   return {
-    '@context': 'https://schema.org',
     '@type': 'Article',
     headline: article.title,
     description: article.metaDescription || article.excerpt,
@@ -691,12 +756,13 @@ export function buildArticleJsonLd(
     author: {
       '@type': 'Organization',
       name: article.authorName || 'PRATIBHA Team',
-      url: `${base}/`,
+      url: ids.rootUrl,
     },
     publisher: {
+      '@id': ids.organizationId,
       '@type': 'Organization',
       name: SEO_SITE_NAME,
-      url: `${base}/`,
+      url: ids.rootUrl,
     },
     datePublished: article.publishedAt || undefined,
     dateModified: article.updatedAt || article.publishedAt || undefined,
@@ -712,7 +778,12 @@ export function buildJsonLdGraphForMeta(
   if (meta.kind === 'home') {
     graph.push(buildOrganizationJsonLd(origin));
     graph.push(buildWebSiteJsonLd(origin));
+    graph.push(buildWebPageJsonLd(origin, meta, 'WebPage'));
     graph.push(buildWebAppJsonLd(origin));
+  } else if (meta.kind === 'about') {
+    graph.push(buildOrganizationJsonLd(origin));
+    graph.push(buildWebSiteJsonLd(origin));
+    graph.push(buildWebPageJsonLd(origin, meta, 'AboutPage'));
   }
   if (meta.courseMeta) {
     const course = buildCourseJsonLd(origin, meta);
@@ -727,8 +798,119 @@ export function buildJsonLdGraphForMeta(
   return graph;
 }
 
+export function serializeJsonLdGraph(graph: Array<Record<string, unknown>>): string {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  });
+}
+
 function escapeJsonForScriptTag(json: string): string {
   return json.replace(/</g, '\\u003c');
+}
+
+function renderFallbackLinkList(items: ReadonlyArray<{ path: string; label: string }>): string {
+  return items
+    .map((item) => `<li><a href="${escapeXml(item.path)}">${escapeXml(item.label)}</a></li>`)
+    .join('');
+}
+
+export function buildServerRootFallbackHtml(
+  meta: SeoPageMeta,
+  origin: string,
+  article?: SeoBlogArticleInput | null,
+  publishedArticles: SeoBlogArticleInput[] = [],
+): string {
+  if (!meta.indexable || isPrivateNoindexPath(meta.path)) {
+    return '<main style="max-width:48rem;margin:0 auto;padding:3rem 1.5rem;font-family:system-ui,sans-serif;color:#f8fafc;"><h1>PRATIBHA BY PALIWAL Workspace</h1><p>This area requires authentication and is excluded from search indexing.</p></main>';
+  }
+
+  const base = normalizeSiteOrigin(origin);
+  const breadcrumbHtml =
+    meta.breadcrumbs && meta.breadcrumbs.length > 0
+      ? `<nav aria-label="Breadcrumb">${meta.breadcrumbs
+          .map((b) => `<a href="${escapeXml(b.path)}">${escapeXml(b.name)}</a>`)
+          .join(' / ')}</nav>`
+      : '';
+
+  const articleLinks = publishedArticles
+    .filter((a) => a.status === 'published' && a.slug.trim())
+    .slice(0, 8)
+    .map((a) => ({ path: `/blog/${a.slug.trim()}`, label: a.title }));
+
+  if (article) {
+    return [
+      '<main style="max-width:60rem;margin:0 auto;padding:3rem 1.5rem;font-family:system-ui,sans-serif;color:#f8fafc;">',
+      breadcrumbHtml,
+      `<p>PRATIBHA BY PALIWAL Blog · ${escapeXml(article.category)}</p>`,
+      `<h1>${escapeXml(article.title)}</h1>`,
+      `<p>${escapeXml(article.excerpt || meta.description)}</p>`,
+      '<nav aria-label="Explore PRATIBHA BY PALIWAL">',
+      '<ul>',
+      renderFallbackLinkList([
+        { path: '/blog', label: 'All Learning Guides & Blog' },
+        { path: '/skill-library', label: '90 Practical Digital Skill Paths' },
+        { path: '/earning-roadmap', label: 'Beginner Earning Roadmaps' },
+        { path: '/about', label: 'About PRATIBHA BY PALIWAL' },
+      ]),
+      '</ul>',
+      '</nav>',
+      '</main>',
+    ].join('');
+  }
+
+  const heading =
+    meta.kind === 'home'
+      ? 'PRATIBHA BY PALIWAL – Learn Skills & Build Your Future'
+      : meta.kind === 'about'
+        ? 'About PRATIBHA BY PALIWAL'
+        : meta.title;
+
+  const introParagraph =
+    meta.kind === 'home' || meta.kind === 'about'
+      ? SEO_ORGANIZATION_DESCRIPTION
+      : meta.description;
+
+  const coreLinks = [
+    { path: '/about', label: 'About PRATIBHA BY PALIWAL' },
+    { path: '/skill-library', label: 'Skill Library (90 Practical Digital Skill Paths)' },
+    { path: '/earning-roadmap', label: 'Beginner Earning Roadmaps' },
+    { path: '/blog', label: 'PRATIBHA BY PALIWAL Blog & Learning Guides' },
+    { path: '/masterclass', label: '15-Day Creative Masterclass' },
+    { path: '/software-masterclass', label: 'AI Software Builder Masterclass' },
+    { path: '/business-opportunities', label: 'Beginner Business Opportunities' },
+    { path: '/investment-academy', label: 'Personal Finance Literacy Basics' },
+    { path: '/pro', label: 'PRATIBHA PRO Plans' },
+    { path: '/school-pilot', label: 'School Pilot Program' },
+    { path: '/contact', label: 'Contact PRATIBHA Team' },
+    { path: '/privacy', label: 'Privacy Policy' },
+    { path: '/terms', label: 'Terms & Conditions' },
+    { path: '/refund', label: 'Refund & Cancellation Policy' },
+  ];
+
+  return [
+    '<main style="max-width:72rem;margin:0 auto;padding:3rem 1.5rem;font-family:system-ui,sans-serif;color:#f8fafc;">',
+    breadcrumbHtml,
+    `<p>${escapeXml(SEO_SITE_NAME)} · Online Learning Platform &amp; Practical Skills Education</p>`,
+    `<h1>${escapeXml(heading)}</h1>`,
+    `<p>${escapeXml(introParagraph)}</p>`,
+    meta.kind === 'home' || meta.kind === 'about'
+      ? `<p>Official website: <a href="${escapeXml(base)}/">${escapeXml(base)}/</a></p>`
+      : '',
+    '<section><h2>Explore Platform Sections</h2><nav aria-label="Primary sections"><ul>',
+    renderFallbackLinkList(coreLinks),
+    '</ul></nav></section>',
+    '<section><h2>Featured Skill Paths &amp; Courses</h2><ul>',
+    renderFallbackLinkList(FEATURED_PUBLIC_SEO_LINKS.skills),
+    '</ul></section>',
+    '<section><h2>Featured Beginner Earning Roadmaps</h2><ul>',
+    renderFallbackLinkList(FEATURED_PUBLIC_SEO_LINKS.roadmaps),
+    '</ul></section>',
+    articleLinks.length > 0
+      ? `<section><h2>Published Learning Guides</h2><ul>${renderFallbackLinkList(articleLinks)}</ul></section>`
+      : '',
+    '</main>',
+  ].join('');
 }
 
 export function injectSeoMetaIntoHtml(
@@ -736,6 +918,7 @@ export function injectSeoMetaIntoHtml(
   origin: string,
   meta: SeoPageMeta,
   article?: SeoBlogArticleInput | null,
+  publishedArticles: SeoBlogArticleInput[] = [],
 ): string {
   const canonicalUrl = buildCanonicalUrl(meta.path, origin);
   const robotsValue = meta.indexable ? 'index, follow' : 'noindex, nofollow';
@@ -801,13 +984,21 @@ export function injectSeoMetaIntoHtml(
 
   const jsonLdScript = graph.length
     ? `<script id="pratibha-jsonld" type="application/ld+json">${escapeJsonForScriptTag(
-        JSON.stringify(graph.length === 1 ? graph[0] : graph),
+        serializeJsonLdGraph(graph),
       )}</script>`
     : '';
   if (/<script\s+id="pratibha-jsonld"[\s\S]*?<\/script>/i.test(out)) {
     out = out.replace(/<script\s+id="pratibha-jsonld"[\s\S]*?<\/script>/i, jsonLdScript);
   } else if (jsonLdScript) {
     out = out.replace('</head>', `    ${jsonLdScript}\n  </head>`);
+  }
+
+  const rootFallback = buildServerRootFallbackHtml(meta, origin, article, publishedArticles);
+  if (/<div\s+id="root">[\s\S]*?<\/div>\s*(?=<script|<\/body>)/i.test(out)) {
+    out = out.replace(
+      /<div\s+id="root">[\s\S]*?<\/div>\s*(?=<script|<\/body>)/i,
+      `<div id="root">${rootFallback}</div>\n  `,
+    );
   }
 
   return out;

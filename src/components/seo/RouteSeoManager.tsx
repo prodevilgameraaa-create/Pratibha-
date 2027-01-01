@@ -6,6 +6,7 @@ import {
   buildJsonLdGraphForMeta,
   getClientSiteOrigin,
   resolveSeoMetaForPath,
+  serializeJsonLdGraph,
   type SeoBlogArticleInput,
   type SeoPageMeta,
 } from '../../lib/seoConfig.ts';
@@ -39,7 +40,7 @@ function setJsonLdGraph(graph: Array<Record<string, unknown>>): void {
   const script = (existing as HTMLScriptElement | null) || document.createElement('script');
   script.id = 'pratibha-jsonld';
   script.type = 'application/ld+json';
-  script.textContent = JSON.stringify(graph.length === 1 ? graph[0] : graph);
+  script.textContent = serializeJsonLdGraph(graph);
   if (!existing) {
     document.head.appendChild(script);
   }

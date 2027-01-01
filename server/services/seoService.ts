@@ -474,15 +474,17 @@ export function generateLiveRobotsTxt(origin: string): string {
 
 export function renderSeoHtmlForRoute(html: string, origin: string, pathname: string): string {
   const cleanPath = (pathname || '/').split('?')[0].split('#')[0] || '/';
-  let publishedArticles: StoredSeoArticle[] = [];
+  const publishedArticles =
+    cleanPath === '/' || cleanPath === '/about' || cleanPath === '/blog' || cleanPath.startsWith('/blog/')
+      ? listPublishedSeoArticles()
+      : [];
   let matchedArticle: StoredSeoArticle | null = null;
   if (cleanPath.startsWith('/blog/')) {
     const slug = decodeURIComponent(cleanPath.slice('/blog/'.length).replace(/\/+$/, ''));
-    matchedArticle = getPublishedSeoArticleBySlug(slug);
-    if (matchedArticle) publishedArticles = [matchedArticle];
+    matchedArticle = publishedArticles.find((a) => a.slug === slug) ?? getPublishedSeoArticleBySlug(slug);
   }
   const meta = resolveSeoMetaForPath(cleanPath, publishedArticles);
-  return injectSeoMetaIntoHtml(html, origin, meta, matchedArticle);
+  return injectSeoMetaIntoHtml(html, origin, meta, matchedArticle, publishedArticles);
 }
 
 export function getOwnerSeoOverview(origin: string): {
