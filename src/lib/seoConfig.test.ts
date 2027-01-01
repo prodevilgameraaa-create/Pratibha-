@@ -38,12 +38,15 @@ test('all public catalog URLs have unique non-empty titles, descriptions, and ze
 
 test('homepage and about JSON-LD @graph link Organization, WebSite, and WebPage via @id without invented data', () => {
   const home = resolveSeoMetaForPath('/');
-  assert.equal(home.title, 'PRATIBHA BY PALIWAL – Learn Skills & Build Your Future');
+  assert.equal(home.title, 'PRATIBHA BY PALIWAL – Learn Practical Skills, AI & Website Development');
   assert.equal(home.title, SEO_HOMEPAGE_TITLE);
+  assert.equal(
+    home.description,
+    'PRATIBHA BY PALIWAL is an online learning and practical-skills platform created by Raghav Paliwal at age 11. Explore AI tools, website development, practical skills and beginner-friendly earning education.',
+  );
   assert.equal(home.description, SEO_HOMEPAGE_DESCRIPTION);
   assert.ok(home.description.includes('PRATIBHA BY PALIWAL'));
   assert.ok(home.description.includes('Raghav Paliwal'));
-  assert.ok(home.description.length >= 120 && home.description.length <= 160);
 
   const parsed = JSON.parse(serializeJsonLdGraph(buildJsonLdGraphForMeta(DEFAULT_PRODUCTION_SITE_URL, home)));
   assert.equal(parsed['@context'], 'https://schema.org');

@@ -4,9 +4,10 @@ import { BUILTIN_SKILL_LIBRARY } from '../data/skillLibrary/index.ts';
 export const DEFAULT_PRODUCTION_SITE_URL = 'https://pratibha-by-paliwal.onrender.com';
 export const SEO_SITE_NAME = 'PRATIBHA BY PALIWAL';
 export const SEO_SITE_ALT_NAME = 'PRATIBHA';
-export const SEO_HOMEPAGE_TITLE = 'PRATIBHA BY PALIWAL – Learn Skills & Build Your Future';
+export const SEO_HOMEPAGE_TITLE =
+  'PRATIBHA BY PALIWAL – Learn Practical Skills, AI & Website Development';
 export const SEO_HOMEPAGE_DESCRIPTION =
-  'PRATIBHA BY PALIWAL is an online learning and practical-skills platform created by Raghav Paliwal at age 11 for beginners learning AI and web projects.';
+  'PRATIBHA BY PALIWAL is an online learning and practical-skills platform created by Raghav Paliwal at age 11. Explore AI tools, website development, practical skills and beginner-friendly earning education.';
 export const SEO_HOMEPAGE_INTRO =
   'PRATIBHA BY PALIWAL is an online learning and practical-skills platform created by Raghav Paliwal at age 11. It helps students and beginners explore practical skills, AI tools, website development, project building, and beginner-friendly earning education.';
 export const SEO_ORGANIZATION_DESCRIPTION =
@@ -886,7 +887,7 @@ export function buildServerRootFallbackHtml(
 
   const heading =
     meta.kind === 'home'
-      ? 'PRATIBHA BY PALIWAL – Learn Skills & Build Your Future'
+      ? SEO_HOMEPAGE_TITLE
       : meta.kind === 'about'
         ? 'About PRATIBHA BY PALIWAL'
         : meta.title;
@@ -920,7 +921,7 @@ export function buildServerRootFallbackHtml(
     `<h1>${escapeXml(heading)}</h1>`,
     `<p>${escapeXml(introParagraph)}</p>`,
     meta.kind === 'home' || meta.kind === 'about'
-      ? `<p>Official website: <a href="${escapeXml(base)}/">${escapeXml(base)}/</a></p><section id="founder"><h2>Founder</h2><p><strong>${escapeXml(SEO_FOUNDER_NAME)}</strong> — ${escapeXml(SEO_FOUNDER_DESCRIPTION)}</p><p><a href="/about#founder">Read more about the founder on the About page</a></p></section>`
+      ? `<p>Created by <strong>${escapeXml(SEO_FOUNDER_NAME)}</strong> at age 11. Official website: <a href="${escapeXml(base)}/">${escapeXml(base)}/</a></p><section id="founder"><h2>Founder</h2><p><strong>${escapeXml(SEO_FOUNDER_NAME)}</strong> — ${escapeXml(SEO_FOUNDER_DESCRIPTION)}</p><p><a href="/about#founder">Read more about the founder on the About page</a></p></section>`
       : '',
     '<section><h2>Explore Platform Sections</h2><nav aria-label="Primary sections"><ul>',
     renderFallbackLinkList(coreLinks),

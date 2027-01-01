@@ -223,6 +223,7 @@ async function startServer() {
         const rawHtml = fs.readFileSync(indexFile, 'utf8');
         const seoHtml = renderSeoHtmlForRoute(rawHtml, origin, req.path);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
         res.send(seoHtml);
       } else {
         res.status(404).send('Build output not found.');

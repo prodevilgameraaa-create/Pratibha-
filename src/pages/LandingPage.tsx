@@ -15,15 +15,10 @@ import {
   OFFICIAL_BUSINESS_MAILTO,
   OFFICIAL_BUSINESS_NAME,
 } from '../lib/businessContact.ts';
-import { shouldShowCinematicIntro } from '../lib/visualStateRules.ts';
 import { FEATURED_PUBLIC_SEO_LINKS, SEO_HOMEPAGE_INTRO } from '../lib/seoConfig.ts';
 import { SEEDED_BLOG_ARTICLES } from '../data/blogArticles.ts';
 
 const HeroEarthScene = lazy(() => import('../components/three/HeroEarthScene.tsx'));
-
-// Tracks whether the intro has already auto-opened during this page load/visit
-// so navigating back to "/" in the same session won't re-trigger it unexpectedly.
-let hasAutoOpenedIntroThisVisit = false;
 
 export default function LandingPage() {
   const { state } = usePratibhaStore();
@@ -35,23 +30,10 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (location.search.includes('intro=1')) {
-      hasAutoOpenedIntroThisVisit = true;
       openIntro();
       navigate('/', { replace: true });
-      return;
     }
-
-    if (
-      shouldShowCinematicIntro({
-        search: location.search,
-        hasSeenStored: hasAutoOpenedIntroThisVisit,
-        reducedMotion: state.preferences.reducedMotion,
-      })
-    ) {
-      hasAutoOpenedIntroThisVisit = true;
-      openIntro();
-    }
-  }, [location.search, navigate, openIntro, state.preferences.reducedMotion]);
+  }, [location.search, navigate, openIntro]);
 
   useEffect(() => {
     const updateScroll = () => {
