@@ -27,6 +27,7 @@ import {
   ShieldBan,
   ShieldCheck,
   Smartphone,
+  Store,
   Tag,
   Users,
   XCircle,
@@ -43,6 +44,7 @@ import { OwnerPulseManagementTab } from '../components/owner/OwnerPulseManagemen
 import { OwnerQuestionModerationTab } from '../components/owner/OwnerQuestionModerationTab.tsx';
 import { OwnerSeoTab } from '../components/owner/OwnerSeoTab.tsx';
 import { OwnerSkillManagementTab } from '../components/owner/OwnerSkillManagementTab.tsx';
+import { OwnerMarketplaceTab } from '../components/owner/OwnerMarketplaceTab.tsx';
 import { OwnerVisitorAnalyticsTab } from '../components/owner/OwnerVisitorAnalyticsTab.tsx';
 import { formatInr } from '../lib/pricingAndCouponRules.ts';
 import {
@@ -67,7 +69,7 @@ import {
 import type { OwnerAuthState, OwnerDashboardData } from '../types/pratibha.ts';
 
 type ProofFilter = 'all' | 'pending' | 'approved' | 'rejected';
-type OwnerTabId = 'overview' | 'ops' | 'skills' | 'live' | 'moderation' | 'cases' | 'analytics' | 'visitors' | 'pratibha_pay' | 'billing' | 'coupons' | 'pulse' | 'seo' | 'integrations';
+type OwnerTabId = 'overview' | 'ops' | 'skills' | 'marketplace' | 'live' | 'moderation' | 'cases' | 'analytics' | 'visitors' | 'pratibha_pay' | 'billing' | 'coupons' | 'pulse' | 'seo' | 'integrations';
 
 function formatDateTime(iso: string | null): string {
   if (!iso) return '—';
@@ -763,6 +765,7 @@ export default function OwnerDashboardPage() {
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'ops', label: 'Platform Ops', icon: Users },
     { id: 'skills', label: 'Skill Library', icon: BookOpen },
+    { id: 'marketplace', label: 'Shop Marketplace', icon: Store },
     {
       id: 'live',
       label: 'Live Control',
@@ -1060,6 +1063,10 @@ export default function OwnerDashboardPage() {
 
         {activeTab === 'seo' && (
           <OwnerSeoTab ownerToken={ownerToken} />
+        )}
+
+        {activeTab === 'marketplace' && (
+          <OwnerMarketplaceTab ownerToken={ownerToken} />
         )}
 
         {activeTab === 'integrations' && (

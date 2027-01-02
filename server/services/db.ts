@@ -4,6 +4,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { ACCOUNT_ID_ALPHABET } from '../../src/lib/authAndSyncRules.ts';
 import { SEEDED_COUPONS } from '../../src/lib/pricingAndCouponRules.ts';
+import { SEEDED_MARKETPLACE_CATEGORIES } from '../../src/lib/marketplaceRules.ts';
 
 const DEFAULT_DATA_DIR = path.resolve(process.cwd(), '.pratibha-data');
 const configuredDbPath = process.env.SQLITE_DB_PATH?.trim();
@@ -1023,7 +1024,332 @@ function initSchema(db: DatabaseSync): void {
     );
 
     CREATE INDEX IF NOT EXISTS idx_seo_articles_status ON seo_articles(status, published_at);
+
+    -- PRATIBHA SHOP MARKETPLACE TABLES
+    CREATE TABLE IF NOT EXISTS marketplace_categories (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      icon_key TEXT NOT NULL DEFAULT 'box',
+      display_order INTEGER NOT NULL DEFAULT 0,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS creator_profiles (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      handle TEXT NOT NULL UNIQUE,
+      display_name TEXT NOT NULL,
+      avatar_url TEXT,
+      bio TEXT NOT NULL DEFAULT '',
+      skills_json TEXT NOT NULL DEFAULT '[]',
+      portfolio_projects_json TEXT NOT NULL DEFAULT '[]',
+      is_verified INTEGER NOT NULL DEFAULT 0,
+      verified_at TEXT,
+      seller_status TEXT NOT NULL DEFAULT 'active',
+      age_group TEXT NOT NULL DEFAULT '18_plus',
+      guardian_name TEXT,
+      guardian_email TEXT,
+      guardian_consent_confirmed INTEGER NOT NULL DEFAULT 0,
+      guardian_consent_at TEXT,
+      guardian_verified INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_listings (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      seller_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      category_id TEXT NOT NULL REFERENCES marketplace_categories(id),
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      product_type TEXT NOT NULL DEFAULT 'digital_download',
+      price_inr INTEGER NOT NULL DEFAULT 0,
+      currency TEXT NOT NULL DEFAULT 'INR',
+      preview_images_json TEXT NOT NULL DEFAULT '[]',
+      deliverable_summary TEXT NOT NULL DEFAULT '',
+      availability_status TEXT NOT NULL DEFAULT 'available',
+      review_status TEXT NOT NULL DEFAULT 'pending_review',
+      review_note TEXT,
+      is_featured INTEGER NOT NULL DEFAULT 0,
+      views_count INTEGER NOT NULL DEFAULT 0,
+      published_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_listing_reviews (
+      id TEXT PRIMARY KEY,
+      listing_id TEXT NOT NULL REFERENCES marketplace_listings(id) ON DELETE CASCADE,
+      reviewer_email TEXT NOT NULL,
+      action TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_wishlists (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      listing_id TEXT NOT NULL REFERENCES marketplace_listings(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL,
+      UNIQUE(user_id, listing_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_carts (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      listing_id TEXT NOT NULL REFERENCES marketplace_listings(id) ON DELETE CASCADE,
+      quantity INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE(user_id, listing_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_enquiries (
+      id TEXT PRIMARY KEY,
+      listing_id TEXT NOT NULL REFERENCES marketplace_listings(id) ON DELETE CASCADE,
+      buyer_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      seller_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      subject TEXT NOT NULL,
+      message TEXT NOT NULL,
+      seller_reply TEXT,
+      status TEXT NOT NULL DEFAULT 'open',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      replied_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_orders (
+      id TEXT PRIMARY KEY,
+      order_number TEXT NOT NULL UNIQUE,
+      buyer_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      buyer_note TEXT NOT NULL DEFAULT '',
+      subtotal_paise INTEGER NOT NULL DEFAULT 0,
+      total_paise INTEGER NOT NULL DEFAULT 0,
+      currency TEXT NOT NULL DEFAULT 'INR',
+      status TEXT NOT NULL DEFAULT 'enquiry_requested',
+      payment_status TEXT NOT NULL DEFAULT 'unpaid',
+      payment_provider TEXT NOT NULL DEFAULT 'none_enquiry',
+      provider_order_id TEXT UNIQUE,
+      provider_payment_id TEXT,
+      paid_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_order_items (
+      id TEXT PRIMARY KEY,
+      order_id TEXT NOT NULL REFERENCES marketplace_orders(id) ON DELETE CASCADE,
+      listing_id TEXT REFERENCES marketplace_listings(id) ON DELETE SET NULL,
+      seller_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title_snapshot TEXT NOT NULL,
+      product_type_snapshot TEXT NOT NULL,
+      unit_price_inr INTEGER NOT NULL DEFAULT 0,
+      quantity INTEGER NOT NULL DEFAULT 1,
+      line_total_paise INTEGER NOT NULL DEFAULT 0,
+      fulfillment_status TEXT NOT NULL DEFAULT 'pending',
+      seller_note TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_reports (
+      id TEXT PRIMARY KEY,
+      listing_id TEXT NOT NULL REFERENCES marketplace_listings(id) ON DELETE CASCADE,
+      reporter_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      reason TEXT NOT NULL,
+      details TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'open',
+      resolution_note TEXT,
+      reviewed_by TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_mkt_listings_status ON marketplace_listings(review_status, availability_status, published_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_listings_category ON marketplace_listings(category_id, review_status);
+    CREATE INDEX IF NOT EXISTS idx_mkt_listings_seller ON marketplace_listings(seller_user_id, updated_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_listings_featured ON marketplace_listings(is_featured, review_status);
+    CREATE INDEX IF NOT EXISTS idx_mkt_reviews_listing ON marketplace_listing_reviews(listing_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_wishlist_user ON marketplace_wishlists(user_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_cart_user ON marketplace_carts(user_id, updated_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_enquiries_buyer ON marketplace_enquiries(buyer_user_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_enquiries_seller ON marketplace_enquiries(seller_user_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_orders_buyer ON marketplace_orders(buyer_user_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_orders_status ON marketplace_orders(status, payment_status, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_order_items_order ON marketplace_order_items(order_id);
+    CREATE INDEX IF NOT EXISTS idx_mkt_order_items_seller ON marketplace_order_items(seller_user_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_reports_status ON marketplace_reports(status, created_at);
+
+    CREATE TABLE IF NOT EXISTS marketplace_conversations (
+      id TEXT PRIMARY KEY,
+      listing_id TEXT NOT NULL REFERENCES marketplace_listings(id) ON DELETE CASCADE,
+      buyer_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      seller_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      agreed_price_inr INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'active',
+      buyer_acknowledged_at TEXT,
+      seller_acknowledged_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE(listing_id, buyer_user_id, seller_user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_messages (
+      id TEXT PRIMARY KEY,
+      conversation_id TEXT NOT NULL REFERENCES marketplace_conversations(id) ON DELETE CASCADE,
+      sender_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      sender_role TEXT NOT NULL DEFAULT 'buyer',
+      kind TEXT NOT NULL DEFAULT 'text',
+      body TEXT NOT NULL,
+      contact_warning TEXT,
+      delivery_id TEXT,
+      evidence_id TEXT,
+      is_read INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_deliveries (
+      id TEXT PRIMARY KEY,
+      conversation_id TEXT NOT NULL REFERENCES marketplace_conversations(id) ON DELETE CASCADE,
+      listing_id TEXT NOT NULL REFERENCES marketplace_listings(id) ON DELETE CASCADE,
+      seller_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      buyer_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      version_number INTEGER NOT NULL DEFAULT 1,
+      description TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'submitted',
+      buyer_response_note TEXT,
+      buyer_responded_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_delivery_files (
+      id TEXT PRIMARY KEY,
+      delivery_id TEXT REFERENCES marketplace_deliveries(id) ON DELETE SET NULL,
+      conversation_id TEXT NOT NULL REFERENCES marketplace_conversations(id) ON DELETE CASCADE,
+      uploader_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      purpose TEXT NOT NULL DEFAULT 'final_delivery',
+      original_name TEXT NOT NULL,
+      stored_name TEXT NOT NULL UNIQUE,
+      extension TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      sha256 TEXT NOT NULL,
+      scan_status TEXT NOT NULL DEFAULT 'scan_unavailable',
+      scan_engine TEXT NOT NULL DEFAULT 'none',
+      scan_detail TEXT NOT NULL DEFAULT '',
+      is_quarantined INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_payment_evidence (
+      id TEXT PRIMARY KEY,
+      conversation_id TEXT NOT NULL REFERENCES marketplace_conversations(id) ON DELETE CASCADE,
+      uploader_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      uploader_role TEXT NOT NULL,
+      file_id TEXT REFERENCES marketplace_delivery_files(id) ON DELETE SET NULL,
+      note TEXT NOT NULL DEFAULT '',
+      verification_label TEXT NOT NULL DEFAULT 'UNVERIFIED',
+      advisory_flags_json TEXT NOT NULL DEFAULT '[]',
+      flagged_for_human_review INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_notifications (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      conversation_id TEXT,
+      listing_slug TEXT,
+      is_read INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_blocks (
+      id TEXT PRIMARY KEY,
+      blocker_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      blocked_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      reason TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      UNIQUE(blocker_user_id, blocked_user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_moderation_reports (
+      id TEXT PRIMARY KEY,
+      target_type TEXT NOT NULL,
+      listing_id TEXT REFERENCES marketplace_listings(id) ON DELETE SET NULL,
+      conversation_id TEXT REFERENCES marketplace_conversations(id) ON DELETE SET NULL,
+      message_id TEXT,
+      reported_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      file_id TEXT REFERENCES marketplace_delivery_files(id) ON DELETE SET NULL,
+      reporter_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      reason TEXT NOT NULL,
+      details TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'open',
+      resolution_note TEXT,
+      reviewed_by TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_user_warnings (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      issued_by TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS marketplace_audit_logs (
+      id TEXT PRIMARY KEY,
+      actor_email TEXT NOT NULL,
+      action TEXT NOT NULL,
+      target_type TEXT NOT NULL,
+      target_id TEXT NOT NULL,
+      summary TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_mkt_conv_buyer ON marketplace_conversations(buyer_user_id, updated_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_conv_seller ON marketplace_conversations(seller_user_id, updated_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_msg_conv ON marketplace_messages(conversation_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_msg_unread ON marketplace_messages(conversation_id, is_read, sender_user_id);
+    CREATE INDEX IF NOT EXISTS idx_mkt_deliv_conv ON marketplace_deliveries(conversation_id, version_number);
+    CREATE INDEX IF NOT EXISTS idx_mkt_deliv_seller ON marketplace_deliveries(seller_user_id, status);
+    CREATE INDEX IF NOT EXISTS idx_mkt_files_conv ON marketplace_delivery_files(conversation_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_files_sha ON marketplace_delivery_files(sha256);
+    CREATE INDEX IF NOT EXISTS idx_mkt_files_quar ON marketplace_delivery_files(is_quarantined, scan_status);
+    CREATE INDEX IF NOT EXISTS idx_mkt_evidence_conv ON marketplace_payment_evidence(conversation_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_notif_user ON marketplace_notifications(user_id, is_read, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_blocks_pair ON marketplace_blocks(blocker_user_id, blocked_user_id);
+    CREATE INDEX IF NOT EXISTS idx_mkt_modrep_status ON marketplace_moderation_reports(status, target_type, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mkt_audit_time ON marketplace_audit_logs(created_at);
   `);
+
+  // Idempotently seed the 10 official PRATIBHA SHOP categories
+  const seedCategoryNow = new Date().toISOString();
+  const seedCatStmt = db.prepare(`
+    INSERT OR IGNORE INTO marketplace_categories (
+      id, slug, name, description, icon_key, display_order, is_active, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+  `);
+  for (const cat of SEEDED_MARKETPLACE_CATEGORIES) {
+    seedCatStmt.run(
+      cat.id,
+      cat.slug,
+      cat.name,
+      cat.description,
+      cat.iconKey,
+      cat.displayOrder,
+      seedCategoryNow,
+      seedCategoryNow,
+    );
+  }
 
   // Safe idempotent column migrations for Account ID & single-use recovery code tracking
   const usersCols = db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;

@@ -44,6 +44,13 @@ const ContactPage = lazy(() => import('./pages/ContactPage.tsx'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage.tsx'));
 const TermsPage = lazy(() => import('./pages/TermsPage.tsx'));
 const RefundPolicyPage = lazy(() => import('./pages/RefundPolicyPage.tsx'));
+const ShopHomePage = lazy(() => import('./pages/shop/ShopHomePage.tsx'));
+const ShopCategoriesPage = lazy(() => import('./pages/shop/ShopCategoriesPage.tsx'));
+const ShopProductDetailPage = lazy(() => import('./pages/shop/ShopProductDetailPage.tsx'));
+const ShopCreatorsPage = lazy(() => import('./pages/shop/ShopCreatorsPage.tsx'));
+const ShopSellerDashboardPage = lazy(() => import('./pages/shop/ShopSellerDashboardPage.tsx'));
+const ShopBuyerAccountPage = lazy(() => import('./pages/shop/ShopBuyerAccountPage.tsx'));
+const ShopMessagesPage = lazy(() => import('./pages/shop/ShopMessagesPage.tsx'));
 
 function RouteLoader({ label }: { label: string }) {
   return (
@@ -102,6 +109,16 @@ export default function App() {
                       <Route path="/privacy" element={<PrivacyPolicyPage />} />
                       <Route path="/terms" element={<TermsPage />} />
                       <Route path="/refund" element={<RefundPolicyPage />} />
+                      <Route path="/shop" element={<ShopHomePage />} />
+                      <Route path="/shop/categories" element={<ShopCategoriesPage />} />
+                      <Route path="/shop/category/:slug" element={<ShopCategoriesPage />} />
+                      <Route path="/shop/product/:slug" element={<ShopProductDetailPage />} />
+                      <Route path="/shop/creators" element={<ShopCreatorsPage />} />
+                      <Route path="/shop/creator/:handle" element={<ShopCreatorsPage />} />
+                      <Route path="/shop/seller" element={<ShopSellerDashboardPage />} />
+                      <Route path="/shop/account" element={<ShopBuyerAccountPage />} />
+                      <Route path="/shop/messages" element={<ShopMessagesPage />} />
+                      <Route path="/shop/messages/:conversationId" element={<ShopMessagesPage />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                   </Suspense>

@@ -391,6 +391,9 @@ export const PRIVATE_DISALLOW_PATHS = [
   '/live/',
   '/web-editor',
   '/sites/',
+  '/shop/seller',
+  '/shop/account',
+  '/shop/messages',
   '/api/',
 ] as const;
 
@@ -526,6 +529,64 @@ export function resolveSeoMetaForPath(
 
   const staticHit = STATIC_PUBLIC_SEO_PAGES.find((p) => p.path === cleanPath);
   if (staticHit) return staticHit;
+
+  if (cleanPath === '/shop') {
+    return {
+      path: '/shop',
+      title: 'PRATIBHA Shop – Digital Products & Creative Services Marketplace',
+      description:
+        'Discover digital products, website templates, graphic designs, study resources, and creative services from independent creators on PRATIBHA Shop.',
+      kind: 'catalog',
+      indexable: true,
+      priority: 0.9,
+      changefreq: 'daily',
+      ogType: 'website',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Shop', path: '/shop' },
+      ],
+    };
+  }
+  if (cleanPath === '/shop/categories' || cleanPath.startsWith('/shop/category/')) {
+    const slug = cleanPath.startsWith('/shop/category/')
+      ? cleanPath.slice('/shop/category/'.length)
+      : '';
+    const label = slug ? formatCategoryLabel(slug) : 'Categories';
+    return {
+      path: cleanPath,
+      title: `${label} | PRATIBHA Shop`,
+      description: `Browse ${label.toLowerCase()} digital products, templates, and creative services reviewed on PRATIBHA Shop.`,
+      kind: 'catalog',
+      indexable: true,
+      priority: 0.8,
+      changefreq: 'daily',
+      ogType: 'website',
+    };
+  }
+  if (cleanPath === '/shop/creators' || cleanPath.startsWith('/shop/creator/')) {
+    return {
+      path: cleanPath,
+      title: 'Creators | PRATIBHA Shop',
+      description: 'Meet independent creators building and selling original digital work on PRATIBHA Shop.',
+      kind: 'catalog',
+      indexable: true,
+      priority: 0.75,
+      changefreq: 'weekly',
+      ogType: 'website',
+    };
+  }
+  if (cleanPath.startsWith('/shop/product/')) {
+    return {
+      path: cleanPath,
+      title: 'Marketplace Listing | PRATIBHA Shop',
+      description: 'Original digital product or creative service listed on PRATIBHA Shop.',
+      kind: 'catalog',
+      indexable: true,
+      priority: 0.75,
+      changefreq: 'weekly',
+      ogType: 'website',
+    };
+  }
 
   if (cleanPath.startsWith('/skill-library/')) {
     const skillId = decodeURIComponent(cleanPath.slice('/skill-library/'.length));

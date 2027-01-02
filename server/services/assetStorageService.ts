@@ -17,6 +17,7 @@ const ALLOWED_PURPOSES = new Set([
   'profile-image',
   'portfolio-project',
   'learning-resource',
+  'marketplace-preview',
 ]);
 
 export interface UploadedAssetRecord {

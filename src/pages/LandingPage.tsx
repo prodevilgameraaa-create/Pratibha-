@@ -61,17 +61,20 @@ export default function LandingPage() {
 
           <nav
             className="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex"
-            aria-label="Landing Navigation"
+            aria-label="Primary Navigation"
           >
-            <a href="#how-it-works" className="transition-colors hover:text-white whitespace-nowrap shrink-0">
-              How It Works
+            <a
+              href="#how-it-works"
+              className="text-white underline decoration-cyan-400/70 underline-offset-8 transition-colors hover:text-cyan-200 whitespace-nowrap shrink-0"
+            >
+              Learning
             </a>
-            <a href="#constellation" className="transition-colors hover:text-white whitespace-nowrap shrink-0">
-              Constellation
-            </a>
-            <a href="#proof-checker" className="transition-colors hover:text-white whitespace-nowrap shrink-0">
-              Proof Checker
-            </a>
+            <Link
+              to="/shop"
+              className="transition-colors hover:text-cyan-300 whitespace-nowrap shrink-0"
+            >
+              Shop
+            </Link>
             <Link
               to="/skill-library"
               className="transition-colors hover:text-white whitespace-nowrap shrink-0"
@@ -85,12 +88,6 @@ export default function LandingPage() {
               Blog
             </Link>
             <Link
-              to={hasExistingProfile ? '/dashboard' : '/missions'}
-              className="transition-colors hover:text-white whitespace-nowrap shrink-0"
-            >
-              Workspace
-            </Link>
-            <Link
               to="/pro"
               className="transition-colors hover:text-cyan-300 whitespace-nowrap shrink-0"
             >
@@ -98,12 +95,18 @@ export default function LandingPage() {
             </Link>
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
+            <Link
+              to="/shop"
+              className="inline-flex min-h-[38px] items-center text-sm font-medium text-cyan-300 transition-colors hover:text-white whitespace-nowrap shrink-0 md:hidden"
+            >
+              Shop
+            </Link>
             <Link
               to={hasExistingProfile ? '/dashboard' : '/onboarding'}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#0891B2] px-4 py-2 text-sm font-semibold text-white transition-all hover:brightness-110 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#0891B2] px-4 py-2 text-sm font-semibold text-white transition-all hover:brightness-110 whitespace-nowrap shrink-0"
             >
-              <span>{hasExistingProfile ? 'Open Dashboard' : 'Begin Your Journey'}</span>
+              <span>{hasExistingProfile ? 'Open Dashboard' : 'Start Learning'}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

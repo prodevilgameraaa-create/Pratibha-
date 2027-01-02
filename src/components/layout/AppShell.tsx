@@ -47,6 +47,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'AI Software Masterclass', to: '/software-masterclass', icon3D: 'mentor', group: 'core' },
   { label: 'My Subscription', to: '/subscription', icon3D: 'pro', group: 'core' },
   { label: 'Account & Sync', to: '/account', icon3D: 'account', group: 'core' },
+  { label: 'Shop Marketplace', to: '/shop', icon3D: 'hub', group: 'core' },
   { label: 'School & Testing', to: '/school-pilot', icon3D: 'school', group: 'core' },
   { label: 'Settings', to: '/settings', icon3D: 'settings', group: 'core' },
 ];
@@ -384,13 +385,13 @@ export function AppShell({
             {title}
           </span>
           <div className="flex shrink-0 items-center gap-2">
-            <NotificationBell compact />
             <Link
-              to="/"
-              className="hidden font-display text-sm font-extrabold tracking-tight text-slate-900 dark:text-cyan-200 whitespace-nowrap sm:inline"
+              to="/shop"
+              className="inline-flex min-h-[34px] items-center rounded-lg border border-cyan-400/35 px-2.5 text-xs font-semibold text-cyan-600 hover:bg-cyan-500/10 dark:text-cyan-300 whitespace-nowrap"
             >
-              PRATIBHA
+              Shop
             </Link>
+            <NotificationBell compact />
           </div>
         </header>
 

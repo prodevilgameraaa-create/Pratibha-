@@ -31,6 +31,7 @@ import { assetsRouter } from './server/routes/assets.ts';
 import { webEditorRouter } from './server/routes/webEditor.ts';
 import { ownerOpsRouter } from './server/routes/ownerOps.ts';
 import { seoApiRouter, seoPublicRouter } from './server/routes/seo.ts';
+import { marketplaceRouter } from './server/routes/marketplace.ts';
 import {
   ensureEnvConfiguredOwnerAccount,
   hasExclusiveOwnerAccount,
@@ -101,9 +102,21 @@ async function startServer() {
     express.raw({ type: 'application/json', limit: '2mb' }),
     handlePratibhaPayWebhook,
   );
+  // PRATIBHA Shop is a direct buyer-to-seller marketplace (no payment webhooks)
 
   // Strict request body size limit (8 MB accommodates 5 MB base64 image uploads safely)
-  app.use(express.json({ limit: '8mb' }));
+  // Skip on /final delivery & evidence routes so their dedicated 28 MB route-level parser runs
+  const defaultJsonParser = express.json({ limit: '8mb' });
+  app.use((req, res, next) => {
+    if (
+      req.method === 'POST' &&
+      /^\/api\/shop\/conversations\/[^/]+\/(deliveries|evidence)\/?$/.test(req.path)
+    ) {
+      next();
+      return;
+    }
+    defaultJsonParser(req, res, next);
+  });
 
   app.get('/api/health', (_req, res) => {
     const ownerReady = Boolean(hasExclusiveOwnerAccount());
@@ -151,6 +164,7 @@ async function startServer() {
   app.use('/api', webEditorRouter);
   app.use('/api', ownerOpsRouter);
   app.use('/api', seoApiRouter);
+  app.use('/api', marketplaceRouter);
 
   // Handle malformed JSON payloads cleanly
   app.use(
@@ -164,7 +178,7 @@ async function startServer() {
         res.status(413).json({
           ok: false,
           code: 'PAYLOAD_TOO_LARGE',
-          error: 'Upload is too large. Please keep images under 5 MB.',
+          error: 'Upload is too large. Keep images under 5 MB and delivery files under 15 MB each.',
         });
         return;
       }
