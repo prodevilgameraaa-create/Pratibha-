@@ -20,6 +20,7 @@ import {
 import {
   DEFAULT_PRODUCTION_SITE_URL,
   FEATURED_PUBLIC_SEO_LINKS,
+  SEO_BRAND_LOCATION_LABEL,
   SEO_FOUNDER_DESCRIPTION,
   SEO_FOUNDER_NAME,
   SEO_HOMEPAGE_INTRO,
@@ -116,6 +117,10 @@ export default function AboutPage() {
           <div>
             <dt className="text-slate-400">Short Name</dt>
             <dd className="mt-1 font-semibold text-white">PRATIBHA (प्रतिभा)</dd>
+          </div>
+          <div>
+            <dt className="text-slate-400">Location</dt>
+            <dd className="mt-1 font-semibold text-white">{SEO_BRAND_LOCATION_LABEL}</dd>
           </div>
           <div>
             <dt className="text-slate-400">Official Website</dt>

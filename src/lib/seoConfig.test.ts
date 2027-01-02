@@ -76,13 +76,34 @@ test('homepage and about JSON-LD @graph link Organization, WebSite, and WebPage 
   );
   assert.equal(org?.description, SEO_ORGANIZATION_DESCRIPTION);
   assert.deepEqual(org?.founder, { '@id': founderId });
-  assert.equal(org?.logo, undefined);
+  assert.deepEqual(org?.logo, {
+    '@type': 'ImageObject',
+    url: `${DEFAULT_PRODUCTION_SITE_URL}/favicon.svg`,
+    width: 512,
+    height: 512,
+  });
+  assert.deepEqual(org?.address, {
+    '@type': 'PostalAddress',
+    addressLocality: 'Jaunpur',
+    addressRegion: 'Uttar Pradesh',
+    addressCountry: 'IN',
+  });
   assert.equal(org?.sameAs, undefined);
   assert.equal(org?.aggregateRating, undefined);
 
   assert.equal(founder?.['@id'], founderId);
   assert.equal(founder?.name, SEO_FOUNDER_NAME);
   assert.deepEqual(founder?.worksFor, { '@id': orgId });
+  assert.deepEqual(founder?.homeLocation, {
+    '@type': 'Place',
+    name: 'Jaunpur, Uttar Pradesh, India',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Jaunpur',
+      addressRegion: 'Uttar Pradesh',
+      addressCountry: 'IN',
+    },
+  });
   assert.equal(founder?.birthDate, undefined);
   assert.equal(founder?.address, undefined);
   assert.equal(founder?.telephone, undefined);

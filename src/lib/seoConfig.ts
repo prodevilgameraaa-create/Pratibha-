@@ -13,8 +13,12 @@ export const SEO_HOMEPAGE_INTRO =
 export const SEO_ORGANIZATION_DESCRIPTION =
   'An online learning and practical-skills platform helping students and beginners learn practical skills, explore AI tools, understand website development, build projects, and discover beginner-friendly earning opportunities.';
 export const SEO_FOUNDER_NAME = 'Raghav Paliwal';
+export const SEO_BRAND_CITY = 'Jaunpur';
+export const SEO_BRAND_REGION = 'Uttar Pradesh';
+export const SEO_BRAND_COUNTRY = 'IN';
+export const SEO_BRAND_LOCATION_LABEL = 'Jaunpur, Uttar Pradesh, India';
 export const SEO_FOUNDER_DESCRIPTION =
-  'Young student and aspiring entrepreneur who created PRATIBHA BY PALIWAL at age 11 to help students and beginners develop practical skills, explore artificial intelligence, learn website development, build projects, and discover beginner-friendly earning opportunities.';
+  'Young student and aspiring entrepreneur from Jaunpur, Uttar Pradesh, India who created PRATIBHA BY PALIWAL at age 11 to help students and beginners develop practical skills, explore artificial intelligence, learn website development, build projects, and discover beginner-friendly earning opportunities.';
 export const SEO_PUBLIC_ROBOTS =
   'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
 export const SEO_VERIFICATION_FILE = 'google027e8b96e0f5c4d5.html';
@@ -186,7 +190,7 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/skill-library',
-    title: 'Skill Library — 90 Practical Digital Skill Paths | PRATIBHA',
+    title: 'Skill Library — 90 Skills | PRATIBHA BY PALIWAL',
     description:
       'Explore 90 structured beginner-to-advanced digital skill paths across design, writing, tech, AI, marketing, and business with guided practice projects.',
     kind: 'catalog',
@@ -201,7 +205,7 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/earning-roadmap',
-    title: 'Beginner Earning Roadmaps for Digital Skills | PRATIBHA',
+    title: 'Beginner Earning Roadmaps | PRATIBHA BY PALIWAL',
     description:
       'Step-by-step earning roadmaps explaining what services or digital products you can offer, who needs them, and safe platforms for beginners and students.',
     kind: 'catalog',
@@ -231,7 +235,7 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/masterclass',
-    title: '3D 15-Day Creative Masterclass for Beginners | PRATIBHA',
+    title: '15-Day Creative Masterclass | PRATIBHA BY PALIWAL',
     description:
       'Join the structured 15-day practical masterclass designed to take beginners from fundamentals to a finished portfolio project with step-by-step guidance.',
     kind: 'course',
@@ -246,7 +250,7 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/software-masterclass',
-    title: 'AI Software Builder Masterclass — Practical Apps | PRATIBHA',
+    title: 'AI Software Masterclass | PRATIBHA BY PALIWAL',
     description:
       'Learn to plan, build, test, and deploy real software projects with AI-assisted workflows through practical modules inside the PRATIBHA PRO masterclass.',
     kind: 'course',
@@ -261,7 +265,7 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/business-opportunities',
-    title: 'Beginner Business Opportunities & Ideas | PRATIBHA',
+    title: 'Beginner Business Opportunities | PRATIBHA BY PALIWAL',
     description:
       'Explore realistic digital service models, local business offers, and beginner-friendly product ideas grounded in practical skills and real customer needs.',
     kind: 'info',
@@ -276,7 +280,7 @@ export const STATIC_PUBLIC_SEO_PAGES: SeoPageMeta[] = [
   },
   {
     path: '/investment-academy',
-    title: 'Personal Money & Finance Literacy Basics | PRATIBHA',
+    title: 'Finance Literacy Basics | PRATIBHA BY PALIWAL',
     description:
       'Educational-only finance literacy lessons covering budgeting, saving, and business bookkeeping fundamentals for students and beginners. No trading advice.',
     kind: 'info',
@@ -644,6 +648,16 @@ export function buildFounderPersonJsonLd(origin: string): Record<string, unknown
     jobTitle: 'Founder',
     description: SEO_FOUNDER_DESCRIPTION,
     url: `${ids.base}/about#founder`,
+    homeLocation: {
+      '@type': 'Place',
+      name: SEO_BRAND_LOCATION_LABEL,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: SEO_BRAND_CITY,
+        addressRegion: SEO_BRAND_REGION,
+        addressCountry: SEO_BRAND_COUNTRY,
+      },
+    },
     worksFor: { '@id': ids.organizationId },
   };
 }
@@ -656,8 +670,28 @@ export function buildOrganizationJsonLd(origin: string): Record<string, unknown>
     name: SEO_SITE_NAME,
     alternateName: SEO_SITE_ALT_NAME,
     url: ids.rootUrl,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${ids.base}/favicon.svg`,
+      width: 512,
+      height: 512,
+    },
     description: SEO_ORGANIZATION_DESCRIPTION,
     founder: { '@id': ids.founderId },
+    foundingLocation: {
+      '@type': 'Place',
+      name: SEO_BRAND_LOCATION_LABEL,
+    },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: SEO_BRAND_CITY,
+      addressRegion: SEO_BRAND_REGION,
+      addressCountry: SEO_BRAND_COUNTRY,
+    },
+    areaServed: {
+      '@type': 'Country',
+      name: 'India',
+    },
     email: 'prodevilgamer.aaa@gmail.com',
     contactPoint: {
       '@type': 'ContactPoint',
@@ -921,7 +955,7 @@ export function buildServerRootFallbackHtml(
     `<h1>${escapeXml(heading)}</h1>`,
     `<p>${escapeXml(introParagraph)}</p>`,
     meta.kind === 'home' || meta.kind === 'about'
-      ? `<p>Created by <strong>${escapeXml(SEO_FOUNDER_NAME)}</strong> at age 11. Official website: <a href="${escapeXml(base)}/">${escapeXml(base)}/</a></p><section id="founder"><h2>Founder</h2><p><strong>${escapeXml(SEO_FOUNDER_NAME)}</strong> — ${escapeXml(SEO_FOUNDER_DESCRIPTION)}</p><p><a href="/about#founder">Read more about the founder on the About page</a></p></section>`
+      ? `<p>Created by <strong>${escapeXml(SEO_FOUNDER_NAME)}</strong> at age 11 in ${escapeXml(SEO_BRAND_LOCATION_LABEL)}. Official website: <a href="${escapeXml(base)}/">${escapeXml(base)}/</a></p><section id="founder"><h2>Founder</h2><p><strong>${escapeXml(SEO_FOUNDER_NAME)}</strong> — ${escapeXml(SEO_FOUNDER_DESCRIPTION)}</p><p><a href="/about#founder">Read more about the founder on the About page</a></p></section>`
       : '',
     '<section><h2>Explore Platform Sections</h2><nav aria-label="Primary sections"><ul>',
     renderFallbackLinkList(coreLinks),

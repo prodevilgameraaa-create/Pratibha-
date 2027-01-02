@@ -110,6 +110,7 @@ export default function LandingPage() {
         </div>
       </header>
 
+      <main>
       {/* Hero Section */}
       <section className="relative z-10 mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 lg:px-8 lg:pt-16 lg:pb-24">
         <div className="grid items-center gap-10 lg:grid-cols-12">
@@ -145,7 +146,11 @@ export default function LandingPage() {
             </div>
 
             <p className="mt-6 text-xs text-slate-400">
-              Built for honest skill development — no fake income guarantees, no passive video marathons.
+              Built for honest skill development ·{' '}
+              <Link to="/about#founder" className="underline decoration-white/20 underline-offset-4 hover:text-cyan-300">
+                Created by Raghav Paliwal at age 11
+              </Link>{' '}
+              · Jaunpur, Uttar Pradesh, India.
             </p>
           </div>
 
@@ -627,12 +632,13 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+      </main>
 
       <footer className="relative z-10 border-t border-white/10 bg-[#050816]/85 py-8 text-xs text-slate-400">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-4 sm:px-6 lg:flex-row lg:px-8">
           <div className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
             <span className="font-medium text-slate-300">
-              PRATIBHA BY PALIWAL (प्रतिभा) · Learn Skills &amp; Build Your Future
+              PRATIBHA BY PALIWAL (प्रतिभा) · Jaunpur, Uttar Pradesh, India
             </span>
             <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 lg:justify-start">
               <span className="text-slate-400">Official Business Contact:</span>

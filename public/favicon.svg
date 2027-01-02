@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PRATIBHA BY PALIWAL">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1128"/>
+      <stop offset="100%" stop-color="#050816"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="letter" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="60%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#C4B5FD"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="186" fill="none" stroke="url(#ring)" stroke-width="18" opacity="0.9"/>
+  <ellipse cx="256" cy="256" rx="208" ry="86" transform="rotate(-24 256 256)" fill="none" stroke="#22D3EE" stroke-width="8" opacity="0.45"/>
+  <circle cx="404" cy="144" r="18" fill="#22D3EE"/>
+  <path d="M188 356V156h92c54 0 88 30 88 76 0 47-34 77-88 77h-42v47h-50zm50-92h38c26 0 41-12 41-32s-15-31-41-31h-38v63z" fill="url(#letter)"/>
+</svg>
