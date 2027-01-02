@@ -753,7 +753,7 @@ export function OwnerVisitorAnalyticsTab({
             <Clock className="h-4 w-4 text-amber-300" />
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-amber-300 font-mono-num">
-            {k ? formatSessionDuration(k.rangeAvgSessionDurationSeconds || k.avgSessionDurationSeconds) : '—'}
+            {k ? formatSessionDuration(k.rangeAvgSessionDurationSeconds) : '—'}
           </p>
           <p className="mt-1 text-[11px] text-slate-400">
             {k ? `All-time avg: ${formatSessionDuration(k.avgSessionDurationSeconds)}` : 'Idle gaps capped'}

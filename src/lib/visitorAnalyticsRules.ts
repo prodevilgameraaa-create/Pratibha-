@@ -9,7 +9,9 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
 const BOT_UA_PATTERN =
-  /(googlebot|bingbot|yandexbot|duckduckbot|baiduspider|applebot|claudebot|gptbot|bytespider|dotbot|mj12bot|ahrefsbot|semrushbot|discordbot|telegrambot|twitterbot|linkedinbot|facebot|facebookexternalhit|mediapartners|uptimerobot|\bbot\b|crawler|spider|slurp|whatsapp|pinterest|curl\/|wget\/|python-requests|python-urllib|httpx\/|axios\/|got\/|go-http-client|java\/|perl\/|php\/|pingdom|statuscake|lighthouse|gtmetrix|pagespeed|bingpreview)/i;
+  /(googlebot|bingbot|yandexbot|duckduckbot|baiduspider|applebot|claudebot|gptbot|bytespider|dotbot|mj12bot|ahrefsbot|semrushbot|discordbot|telegrambot|twitterbot|linkedinbot|facebot|facebookexternalhit|mediapartners|uptimerobot|\bbot\b|crawler|spider|slurp|pinterest|curl\/|wget\/|python-requests|python-urllib|httpx\/|axios\/|got\/|go-http-client|java\/|perl\/|php\/|pingdom|statuscake|lighthouse|gtmetrix|pagespeed|bingpreview)/i;
+
+const REAL_BROWSER_ENGINE_PATTERN = /(mozilla\/5\.0.*applewebkit|chrome\/|safari\/|firefox\/)/i;
 
 const SOCIAL_HOST_PATTERNS = [
   'instagram.com',
@@ -161,7 +163,11 @@ export function resolveVisitorDateRange(params: {
 
 export function isBotUserAgent(userAgent: string | null | undefined): boolean {
   if (!userAgent || typeof userAgent !== 'string') return false;
-  return BOT_UA_PATTERN.test(userAgent);
+  if (BOT_UA_PATTERN.test(userAgent)) return true;
+  if (/whatsapp/i.test(userAgent) && !REAL_BROWSER_ENGINE_PATTERN.test(userAgent)) {
+    return true;
+  }
+  return false;
 }
 
 export function extractReferrerHost(referrer: string | null | undefined): string | null {

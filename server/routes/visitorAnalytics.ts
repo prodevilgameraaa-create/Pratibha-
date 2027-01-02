@@ -4,7 +4,10 @@ import { isExclusiveOwnerAccount } from '../../src/lib/ownerModerationRules.ts';
 import { ACTIVE_VISITOR_WINDOW_MS } from '../../src/lib/visitorAnalyticsRules.ts';
 import { createRateLimiter } from '../middleware/rateLimit.ts';
 import { getAuthenticatedUserFromRequest } from '../services/authService.ts';
-import { getEffectiveConfiguredOwnerEmail } from '../services/subscriptionStore.ts';
+import {
+  getEffectiveConfiguredOwnerEmail,
+  verifyOwnerBearerTokenSession,
+} from '../services/subscriptionStore.ts';
 import {
   getOwnerVisitorAnalyticsSnapshot,
   recordAnonymousHeartbeat,
@@ -39,17 +42,27 @@ function readProxyCountryHeader(req: Request): string | null {
   return null;
 }
 
-function isRequestFromOwner(req: Request): boolean {
+async function isRequestFromOwner(req: Request): Promise<boolean> {
   const user = getAuthenticatedUserFromRequest(req);
-  if (!user) return false;
-  return isExclusiveOwnerAccount(user, getEffectiveConfiguredOwnerEmail());
+  if (user && isExclusiveOwnerAccount(user, getEffectiveConfiguredOwnerEmail())) {
+    return true;
+  }
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    if (token) {
+      const ownerSession = await verifyOwnerBearerTokenSession(token);
+      if (ownerSession) return true;
+    }
+  }
+  return false;
 }
 
 /**
  * Public anonymous page-view ingestion endpoint.
  * Never stores emails, names, passwords, IP addresses, or GPS location.
  */
-visitorAnalyticsRouter.post('/analytics/pageview', publicTrackingLimiter, (req: Request, res: Response) => {
+visitorAnalyticsRouter.post('/analytics/pageview', publicTrackingLimiter, async (req: Request, res: Response) => {
   try {
     const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
     const currentHost =
@@ -68,7 +81,7 @@ visitorAnalyticsRouter.post('/analytics/pageview', publicTrackingLimiter, (req: 
       userAgent: typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : null,
       currentHost,
       countryCodeHeader: readProxyCountryHeader(req),
-      isOwnerTraffic: isRequestFromOwner(req),
+      isOwnerTraffic: await isRequestFromOwner(req),
     });
 
     res.json({
@@ -88,7 +101,7 @@ visitorAnalyticsRouter.post('/analytics/pageview', publicTrackingLimiter, (req: 
 /**
  * Public anonymous session heartbeat endpoint (active window = 5 minutes).
  */
-visitorAnalyticsRouter.post('/analytics/heartbeat', publicTrackingLimiter, (req: Request, res: Response) => {
+visitorAnalyticsRouter.post('/analytics/heartbeat', publicTrackingLimiter, async (req: Request, res: Response) => {
   try {
     const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
     const result = recordAnonymousHeartbeat({
@@ -98,7 +111,7 @@ visitorAnalyticsRouter.post('/analytics/heartbeat', publicTrackingLimiter, (req:
       viewportWidth: body.viewportWidth,
       userAgent: typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : null,
       countryCodeHeader: readProxyCountryHeader(req),
-      isOwnerTraffic: isRequestFromOwner(req),
+      isOwnerTraffic: await isRequestFromOwner(req),
     });
 
     res.json({

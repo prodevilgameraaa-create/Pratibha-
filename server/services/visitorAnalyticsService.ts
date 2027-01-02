@@ -121,20 +121,32 @@ export function recordAnonymousPageView(input: RecordPageViewInput): {
     );
   } else {
     const prevMs = Date.parse(existingSession.last_seen_at);
+    const effectiveNowMs = Number.isFinite(prevMs) && nowMs < prevMs ? prevMs : nowMs;
+    const effectiveNowIso = new Date(effectiveNowMs).toISOString();
     const nextDuration = Number.isFinite(prevMs)
       ? computeUpdatedSessionDuration({
           previousDurationSeconds: Number(existingSession.duration_seconds ?? 0),
           previousLastSeenMs: prevMs,
-          nowMs,
+          nowMs: effectiveNowMs,
         })
       : Number(existingSession.duration_seconds ?? 0);
 
-    db.prepare(`
-      UPDATE visitor_sessions
-      SET last_seen_at = ?, last_path = ?, duration_seconds = ?,
-          country_code = COALESCE(country_code, ?)
-      WHERE session_id = ?
-    `).run(nowIso, pathname, nextDuration, countryCode, sessionId);
+    if (Number(existingSession.page_views_count ?? 0) === 0) {
+      db.prepare(`
+        UPDATE visitor_sessions
+        SET last_seen_at = ?, last_path = ?, duration_seconds = ?,
+            entry_path = ?, traffic_source = ?, referrer_host = ?,
+            country_code = COALESCE(country_code, ?)
+        WHERE session_id = ?
+      `).run(effectiveNowIso, pathname, nextDuration, pathname, trafficSource, referrerHost, countryCode, sessionId);
+    } else {
+      db.prepare(`
+        UPDATE visitor_sessions
+        SET last_seen_at = ?, last_path = ?, duration_seconds = ?,
+            country_code = COALESCE(country_code, ?)
+        WHERE session_id = ?
+      `).run(effectiveNowIso, pathname, nextDuration, countryCode, sessionId);
+    }
   }
 
   const pvId = `pv_${crypto.randomBytes(8).toString('hex')}`;
@@ -215,11 +227,13 @@ export function recordAnonymousHeartbeat(input: RecordHeartbeatInput): {
   }
 
   const prevMs = Date.parse(existing.last_seen_at);
+  const effectiveNowMs = Number.isFinite(prevMs) && nowMs < prevMs ? prevMs : nowMs;
+  const effectiveNowIso = new Date(effectiveNowMs).toISOString();
   const nextDuration = Number.isFinite(prevMs)
     ? computeUpdatedSessionDuration({
         previousDurationSeconds: Number(existing.duration_seconds ?? 0),
         previousLastSeenMs: prevMs,
-        nowMs,
+        nowMs: effectiveNowMs,
       })
     : Number(existing.duration_seconds ?? 0);
 
@@ -228,7 +242,7 @@ export function recordAnonymousHeartbeat(input: RecordHeartbeatInput): {
     SET last_seen_at = ?, last_path = ?, duration_seconds = ?,
         country_code = COALESCE(country_code, ?)
     WHERE session_id = ?
-  `).run(nowIso, pathname, nextDuration, countryCode, sessionId);
+  `).run(effectiveNowIso, pathname, nextDuration, countryCode, sessionId);
 
   return { recorded: true };
 }
@@ -266,10 +280,13 @@ export function getOwnerVisitorAnalyticsSnapshot(params: {
   const last7Start = shiftDateKey(todayKey, -6);
   const last30Start = shiftDateKey(todayKey, -29);
 
-  // Active live visitors within last 5 minutes
+  // Active live visitors within last 5 minutes (matching isSessionCurrentlyActive bounds)
+  const activeUpperBoundIso = new Date(nowMs + 60_000).toISOString();
   const activeRow = db
-    .prepare('SELECT COUNT(DISTINCT session_id) as cnt FROM visitor_sessions WHERE last_seen_at >= ?')
-    .get(activeCutoffIso) as { cnt?: number } | undefined;
+    .prepare(
+      'SELECT COUNT(DISTINCT session_id) as cnt FROM visitor_sessions WHERE last_seen_at >= ? AND last_seen_at <= ?',
+    )
+    .get(activeCutoffIso, activeUpperBoundIso) as { cnt?: number } | undefined;
   const activeVisitorsNow = Number(activeRow?.cnt ?? 0);
 
   // All-time global KPIs

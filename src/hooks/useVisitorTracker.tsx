@@ -5,7 +5,8 @@ import { shouldExcludeTrackedPath } from '../lib/visitorAnalyticsRules.ts';
 
 const VISITOR_ID_KEY = 'pratibha_anon_vid_v1';
 const SESSION_ID_KEY = 'pratibha_anon_sid_v1';
-const HEARTBEAT_INTERVAL_MS = 45_000;
+const HEARTBEAT_INTERVAL_MS = 30_000;
+const MIN_HEARTBEAT_FLUSH_GAP_MS = 1_500;
 
 function generateAnonToken(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
@@ -85,15 +86,20 @@ export function VisitorTracker(): null {
     });
   }, [location.pathname]);
 
-  // Send anonymous activity heartbeat every 45s while tab is visible (5m active window)
+  // Send anonymous activity heartbeat every 30s while visible, plus flush on tab hide/close
   useEffect(() => {
-    const sendHeartbeat = () => {
-      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+    let lastHeartbeatAtMs = 0;
+
+    const sendHeartbeat = (force = false) => {
+      if (!force && typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      if (now - lastHeartbeatAtMs < MIN_HEARTBEAT_FLUSH_GAP_MS) return;
       const pathname = currentPathRef.current || '/';
       if (shouldExcludeTrackedPath(pathname)) return;
       const ids = getOrCreateAnonIds();
       if (!ids) return;
 
+      lastHeartbeatAtMs = now;
       void fetch('/api/analytics/heartbeat', {
         method: 'POST',
         headers: buildHeaders(),
@@ -108,15 +114,21 @@ export function VisitorTracker(): null {
       }).catch(() => {});
     };
 
-    const intervalId = window.setInterval(sendHeartbeat, HEARTBEAT_INTERVAL_MS);
+    const intervalId = window.setInterval(() => sendHeartbeat(false), HEARTBEAT_INTERVAL_MS);
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') sendHeartbeat();
+      // Flush duration both when switching away from the tab and when returning
+      sendHeartbeat(true);
+    };
+    const onPageHide = () => {
+      sendHeartbeat(true);
     };
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
 
     return () => {
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
     };
   }, []);
 
